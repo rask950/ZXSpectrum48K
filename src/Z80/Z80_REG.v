@@ -45,11 +45,10 @@ localparam REG_IXL = 17;
 localparam REG_IYH = 18;
 localparam REG_IYL = 19;
 
-localparam REG_I   = 20;
-localparam REG_R   = 21;
-
-localparam REG_SPH = 22;
-localparam REG_SPL = 23;
+localparam REG_SPH = 20;
+localparam REG_SPL = 21;
+localparam REG_I   = 22;
+localparam REG_R   = 23;
 
 localparam REG_BC  = 0;
 localparam REG_DE  = 1;
@@ -64,8 +63,8 @@ localparam REG_AF_ = 7;
 localparam REG_IX  = 8;
 localparam REG_IY  = 9;
 
-localparam REG_IR  = 10;
-localparam REG_SP  = 11;
+localparam REG_SP  = 10;
+localparam REG_IR  = 11;
 
 assign REG8_INDEX  = LOOKUP8( { IY, IX, EXX, EXA, REG_NUM });
 
