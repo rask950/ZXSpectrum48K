@@ -92,8 +92,9 @@ end
 	reg					[ 4: 0]	REG8_INDEX;								// Decoded index for 8 bit regs
 	reg					[ 3: 0]	REG16_INDEX;							// Decoded index for 16 bit regs
 
-	REGS						REG;									// Register file
+	REGS						REG;									// General purpose registers (indexed)
 
+	REGISTER					REG_IR;									// Registers that don't require an index
 	REGISTER					REG_PC;
 	REGISTER					REG_WZ;
 
