@@ -4,7 +4,7 @@
     <Mode>Standard</Mode>
     <AoCore index="0" sample_clock="CLK_7" trig_type="0" storage_depth="1024" window_num="1" capture_amount="1024" implementation="0" trigger_pos="0" module_name="top" force_trigger_by_falling_edge="false" capture_init_data_enabled="false">
         <SignalList>
-            <Signal capture_enable="true">CLK_7</Signal>
+            <Signal capture_enable="true">ula/CLK_7</Signal>
             <Bus capture_enable="true" name="z80/OPCODE_REG[7:0]">
                 <Signal>z80/OPCODE_REG[7]</Signal>
                 <Signal>z80/OPCODE_REG[6]</Signal>
@@ -14,6 +14,16 @@
                 <Signal>z80/OPCODE_REG[2]</Signal>
                 <Signal>z80/OPCODE_REG[1]</Signal>
                 <Signal>z80/OPCODE_REG[0]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="z80/REG_PC.L[7:0]">
+                <Signal>z80/REG_PC.L[7]</Signal>
+                <Signal>z80/REG_PC.L[6]</Signal>
+                <Signal>z80/REG_PC.L[5]</Signal>
+                <Signal>z80/REG_PC.L[4]</Signal>
+                <Signal>z80/REG_PC.L[3]</Signal>
+                <Signal>z80/REG_PC.L[2]</Signal>
+                <Signal>z80/REG_PC.L[1]</Signal>
+                <Signal>z80/REG_PC.L[0]</Signal>
             </Bus>
         </SignalList>
         <Triggers>
@@ -70,5 +80,5 @@
             <Expression>M0</Expression>
         </Expressions>
     </AoCore>
-    <GAO_ID>1010000001100000</GAO_ID>
+    <GAO_ID>0001101110011100</GAO_ID>
 </GAO_CONFIG>
