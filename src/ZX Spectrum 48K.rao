@@ -4,6 +4,7 @@
     <Mode>Standard</Mode>
     <AoCore index="0" sample_clock="CLK_7" trig_type="0" storage_depth="1024" window_num="1" capture_amount="1024" implementation="0" trigger_pos="0" module_name="top" force_trigger_by_falling_edge="false" capture_init_data_enabled="false">
         <SignalList>
+            <Signal capture_enable="true">CLK_14</Signal>
             <Signal capture_enable="true">ula/CLK_7</Signal>
             <Bus capture_enable="true" name="z80/OPCODE_REG[7:0]">
                 <Signal>z80/OPCODE_REG[7]</Signal>
@@ -25,21 +26,43 @@
                 <Signal>z80/REG_PC.L[1]</Signal>
                 <Signal>z80/REG_PC.L[0]</Signal>
             </Bus>
+            <Signal capture_enable="true">z80/FSM_LAST_M</Signal>
+            <Bus capture_enable="true" name="z80/FSM_STATE.M[3:0]">
+                <Signal>z80/FSM_STATE.M[3]</Signal>
+                <Signal>z80/FSM_STATE.M[2]</Signal>
+                <Signal>z80/FSM_STATE.M[1]</Signal>
+                <Signal>z80/FSM_STATE.M[0]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="z80/FSM_STATE.T[3:0]">
+                <Signal>z80/FSM_STATE.T[3]</Signal>
+                <Signal>z80/FSM_STATE.T[2]</Signal>
+                <Signal>z80/FSM_STATE.T[1]</Signal>
+                <Signal>z80/FSM_STATE.T[0]</Signal>
+            </Bus>
         </SignalList>
         <Triggers>
             <Trigger index="0">
                 <SignalList>
-                    <Bus restorename="z80/OPCODE_REG[7:0]">
-                        <Signal>z80/OPCODE_REG[7]</Signal>
-                        <Signal>z80/OPCODE_REG[6]</Signal>
-                        <Signal>z80/OPCODE_REG[5]</Signal>
-                        <Signal>z80/OPCODE_REG[4]</Signal>
-                        <Signal>z80/OPCODE_REG[3]</Signal>
-                        <Signal>z80/OPCODE_REG[2]</Signal>
-                        <Signal>z80/OPCODE_REG[1]</Signal>
-                        <Signal>z80/OPCODE_REG[0]</Signal>
+                    <Bus restorename="z80/REG_PC.H[7:0]">
+                        <Signal>z80/REG_PC.H[7]</Signal>
+                        <Signal>z80/REG_PC.H[6]</Signal>
+                        <Signal>z80/REG_PC.H[5]</Signal>
+                        <Signal>z80/REG_PC.H[4]</Signal>
+                        <Signal>z80/REG_PC.H[3]</Signal>
+                        <Signal>z80/REG_PC.H[2]</Signal>
+                        <Signal>z80/REG_PC.H[1]</Signal>
+                        <Signal>z80/REG_PC.H[0]</Signal>
                     </Bus>
-                    <Signal>CLK_7</Signal>
+                    <Bus restorename="z80/REG_PC.L[7:0]">
+                        <Signal>z80/REG_PC.L[7]</Signal>
+                        <Signal>z80/REG_PC.L[6]</Signal>
+                        <Signal>z80/REG_PC.L[5]</Signal>
+                        <Signal>z80/REG_PC.L[4]</Signal>
+                        <Signal>z80/REG_PC.L[3]</Signal>
+                        <Signal>z80/REG_PC.L[2]</Signal>
+                        <Signal>z80/REG_PC.L[1]</Signal>
+                        <Signal>z80/REG_PC.L[0]</Signal>
+                    </Bus>
                 </SignalList>
             </Trigger>
             <Trigger index="1"/>
@@ -59,7 +82,7 @@
             <Trigger index="15"/>
         </Triggers>
         <MatchUnits>
-            <MatchUnit index="0" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="111100110" value1="000000000" trigger="0"/>
+            <MatchUnit index="0" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0000000000000000" value1="0000000000000000" trigger="0"/>
             <MatchUnit index="1" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="" value1=""/>
             <MatchUnit index="2" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="" value1=""/>
             <MatchUnit index="3" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="" value1=""/>
@@ -80,5 +103,5 @@
             <Expression>M0</Expression>
         </Expressions>
     </AoCore>
-    <GAO_ID>0001101110011100</GAO_ID>
+    <GAO_ID>1000011010111100</GAO_ID>
 </GAO_CONFIG>

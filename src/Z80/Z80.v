@@ -1701,8 +1701,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 	PLA_DI: begin														// M1(4) DI
 		if (FSM_STATE == STATE_M1T4L) begin
-			{ IFF1, IFF2 }		<= { FALSE, FALSE };					// Reset interrupt enable FFs
-			FSM_LAST_M			<= TRUE;
+		  { IFF1, IFF2 }		<= { FALSE, FALSE };					// Reset interrupt enable FFs
+			FSM_LAST_M			<= TRUE;								// Next cycle (T4L) will be last
 		end
 	end
 
@@ -2917,7 +2917,6 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	endcase
 
 	end
-
 end
 
 endmodule
