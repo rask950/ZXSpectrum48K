@@ -25,7 +25,9 @@ module top(
 	inout						USB0_DP,								// USB Data port 0
 	inout						USB0_DN,
 	inout						USB1_DP,								// USB Data port 1
-	inout						USB1_DN
+	inout						USB1_DN,
+
+	input						BTN
 );
 
 `include "..\Global.vh"
@@ -102,7 +104,7 @@ ZX_Spectrum_MEM mem(
 ZX_Spectrum_Z80 z80(
 
 	.CLK(						CLK_7),
-	.RESET(						ULA_RESET),
+	.RESET(						BTN),
 	
 	.DATA_BUS(					CPU_DATA_BUS),
 
