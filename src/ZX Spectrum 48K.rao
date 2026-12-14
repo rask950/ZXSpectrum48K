@@ -4,7 +4,7 @@
     <Mode>Standard</Mode>
     <AoCore index="0" sample_clock="CLK_7" trig_type="0" storage_depth="1024" window_num="1" capture_amount="1024" implementation="0" trigger_pos="0" module_name="top" force_trigger_by_falling_edge="false" capture_init_data_enabled="true">
         <SignalList>
-            <Bus capture_enable="true" name="z80/OPCODE_REG[7:0]">
+            <Bus capture_enable="true" name="OPCODE" restorename="z80/OPCODE_REG[7:0]">
                 <Signal>z80/OPCODE_REG[7]</Signal>
                 <Signal>z80/OPCODE_REG[6]</Signal>
                 <Signal>z80/OPCODE_REG[5]</Signal>
@@ -14,7 +14,7 @@
                 <Signal>z80/OPCODE_REG[1]</Signal>
                 <Signal>z80/OPCODE_REG[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="z80/REG_PC.H[7:0]">
+            <Bus capture_enable="true" name="PC" restorename="group_0[15:0]">
                 <Signal>z80/REG_PC.H[7]</Signal>
                 <Signal>z80/REG_PC.H[6]</Signal>
                 <Signal>z80/REG_PC.H[5]</Signal>
@@ -23,8 +23,6 @@
                 <Signal>z80/REG_PC.H[2]</Signal>
                 <Signal>z80/REG_PC.H[1]</Signal>
                 <Signal>z80/REG_PC.H[0]</Signal>
-            </Bus>
-            <Bus capture_enable="true" name="z80/REG_PC.L[7:0]">
                 <Signal>z80/REG_PC.L[7]</Signal>
                 <Signal>z80/REG_PC.L[6]</Signal>
                 <Signal>z80/REG_PC.L[5]</Signal>
@@ -69,7 +67,61 @@
                 <Signal>z80/REG_WZ.L[1]</Signal>
                 <Signal>z80/REG_WZ.L[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="A" restorename="z80/REG[143:136]">
+            <Bus capture_enable="true" name="BC" restorename="z80/REG[191:176]">
+                <Signal>z80/REG[191]</Signal>
+                <Signal>z80/REG[190]</Signal>
+                <Signal>z80/REG[189]</Signal>
+                <Signal>z80/REG[188]</Signal>
+                <Signal>z80/REG[187]</Signal>
+                <Signal>z80/REG[186]</Signal>
+                <Signal>z80/REG[185]</Signal>
+                <Signal>z80/REG[184]</Signal>
+                <Signal>z80/REG[183]</Signal>
+                <Signal>z80/REG[182]</Signal>
+                <Signal>z80/REG[181]</Signal>
+                <Signal>z80/REG[180]</Signal>
+                <Signal>z80/REG[179]</Signal>
+                <Signal>z80/REG[178]</Signal>
+                <Signal>z80/REG[177]</Signal>
+                <Signal>z80/REG[176]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="DE" restorename="z80/REG[175:160]">
+                <Signal>z80/REG[175]</Signal>
+                <Signal>z80/REG[174]</Signal>
+                <Signal>z80/REG[173]</Signal>
+                <Signal>z80/REG[172]</Signal>
+                <Signal>z80/REG[171]</Signal>
+                <Signal>z80/REG[170]</Signal>
+                <Signal>z80/REG[169]</Signal>
+                <Signal>z80/REG[168]</Signal>
+                <Signal>z80/REG[167]</Signal>
+                <Signal>z80/REG[166]</Signal>
+                <Signal>z80/REG[165]</Signal>
+                <Signal>z80/REG[164]</Signal>
+                <Signal>z80/REG[163]</Signal>
+                <Signal>z80/REG[162]</Signal>
+                <Signal>z80/REG[161]</Signal>
+                <Signal>z80/REG[160]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="HL" restorename="z80/REG[159:144]">
+                <Signal>z80/REG[159]</Signal>
+                <Signal>z80/REG[158]</Signal>
+                <Signal>z80/REG[157]</Signal>
+                <Signal>z80/REG[156]</Signal>
+                <Signal>z80/REG[155]</Signal>
+                <Signal>z80/REG[154]</Signal>
+                <Signal>z80/REG[153]</Signal>
+                <Signal>z80/REG[152]</Signal>
+                <Signal>z80/REG[151]</Signal>
+                <Signal>z80/REG[150]</Signal>
+                <Signal>z80/REG[149]</Signal>
+                <Signal>z80/REG[148]</Signal>
+                <Signal>z80/REG[147]</Signal>
+                <Signal>z80/REG[146]</Signal>
+                <Signal>z80/REG[145]</Signal>
+                <Signal>z80/REG[144]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="AF" restorename="z80/REG[143:128]">
                 <Signal>z80/REG[143]</Signal>
                 <Signal>z80/REG[142]</Signal>
                 <Signal>z80/REG[141]</Signal>
@@ -78,8 +130,6 @@
                 <Signal>z80/REG[138]</Signal>
                 <Signal>z80/REG[137]</Signal>
                 <Signal>z80/REG[136]</Signal>
-            </Bus>
-            <Bus capture_enable="true" name="F" restorename="z80/REG[135:128]">
                 <Signal>z80/REG[135]</Signal>
                 <Signal>z80/REG[134]</Signal>
                 <Signal>z80/REG[133]</Signal>
@@ -88,6 +138,150 @@
                 <Signal>z80/REG[130]</Signal>
                 <Signal>z80/REG[129]</Signal>
                 <Signal>z80/REG[128]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="BC'" restorename="z80/REG[127:112]">
+                <Signal>z80/REG[127]</Signal>
+                <Signal>z80/REG[126]</Signal>
+                <Signal>z80/REG[125]</Signal>
+                <Signal>z80/REG[124]</Signal>
+                <Signal>z80/REG[123]</Signal>
+                <Signal>z80/REG[122]</Signal>
+                <Signal>z80/REG[121]</Signal>
+                <Signal>z80/REG[120]</Signal>
+                <Signal>z80/REG[119]</Signal>
+                <Signal>z80/REG[118]</Signal>
+                <Signal>z80/REG[117]</Signal>
+                <Signal>z80/REG[116]</Signal>
+                <Signal>z80/REG[115]</Signal>
+                <Signal>z80/REG[114]</Signal>
+                <Signal>z80/REG[113]</Signal>
+                <Signal>z80/REG[112]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="DE'" restorename="z80/REG[111:96]">
+                <Signal>z80/REG[111]</Signal>
+                <Signal>z80/REG[110]</Signal>
+                <Signal>z80/REG[109]</Signal>
+                <Signal>z80/REG[108]</Signal>
+                <Signal>z80/REG[107]</Signal>
+                <Signal>z80/REG[106]</Signal>
+                <Signal>z80/REG[105]</Signal>
+                <Signal>z80/REG[104]</Signal>
+                <Signal>z80/REG[103]</Signal>
+                <Signal>z80/REG[102]</Signal>
+                <Signal>z80/REG[101]</Signal>
+                <Signal>z80/REG[100]</Signal>
+                <Signal>z80/REG[99]</Signal>
+                <Signal>z80/REG[98]</Signal>
+                <Signal>z80/REG[97]</Signal>
+                <Signal>z80/REG[96]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="HL'" restorename="z80/REG[95:80]">
+                <Signal>z80/REG[95]</Signal>
+                <Signal>z80/REG[94]</Signal>
+                <Signal>z80/REG[93]</Signal>
+                <Signal>z80/REG[92]</Signal>
+                <Signal>z80/REG[91]</Signal>
+                <Signal>z80/REG[90]</Signal>
+                <Signal>z80/REG[89]</Signal>
+                <Signal>z80/REG[88]</Signal>
+                <Signal>z80/REG[87]</Signal>
+                <Signal>z80/REG[86]</Signal>
+                <Signal>z80/REG[85]</Signal>
+                <Signal>z80/REG[84]</Signal>
+                <Signal>z80/REG[83]</Signal>
+                <Signal>z80/REG[82]</Signal>
+                <Signal>z80/REG[81]</Signal>
+                <Signal>z80/REG[80]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="AF'" restorename="z80/REG[79:64]">
+                <Signal>z80/REG[79]</Signal>
+                <Signal>z80/REG[78]</Signal>
+                <Signal>z80/REG[77]</Signal>
+                <Signal>z80/REG[76]</Signal>
+                <Signal>z80/REG[75]</Signal>
+                <Signal>z80/REG[74]</Signal>
+                <Signal>z80/REG[73]</Signal>
+                <Signal>z80/REG[72]</Signal>
+                <Signal>z80/REG[71]</Signal>
+                <Signal>z80/REG[70]</Signal>
+                <Signal>z80/REG[69]</Signal>
+                <Signal>z80/REG[68]</Signal>
+                <Signal>z80/REG[67]</Signal>
+                <Signal>z80/REG[66]</Signal>
+                <Signal>z80/REG[65]</Signal>
+                <Signal>z80/REG[64]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="IX" restorename="z80/REG[63:48]">
+                <Signal>z80/REG[63]</Signal>
+                <Signal>z80/REG[62]</Signal>
+                <Signal>z80/REG[61]</Signal>
+                <Signal>z80/REG[60]</Signal>
+                <Signal>z80/REG[59]</Signal>
+                <Signal>z80/REG[58]</Signal>
+                <Signal>z80/REG[57]</Signal>
+                <Signal>z80/REG[56]</Signal>
+                <Signal>z80/REG[55]</Signal>
+                <Signal>z80/REG[54]</Signal>
+                <Signal>z80/REG[53]</Signal>
+                <Signal>z80/REG[52]</Signal>
+                <Signal>z80/REG[51]</Signal>
+                <Signal>z80/REG[50]</Signal>
+                <Signal>z80/REG[49]</Signal>
+                <Signal>z80/REG[48]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="IY" restorename="z80/REG[47:32]">
+                <Signal>z80/REG[47]</Signal>
+                <Signal>z80/REG[46]</Signal>
+                <Signal>z80/REG[45]</Signal>
+                <Signal>z80/REG[44]</Signal>
+                <Signal>z80/REG[43]</Signal>
+                <Signal>z80/REG[42]</Signal>
+                <Signal>z80/REG[41]</Signal>
+                <Signal>z80/REG[40]</Signal>
+                <Signal>z80/REG[39]</Signal>
+                <Signal>z80/REG[38]</Signal>
+                <Signal>z80/REG[37]</Signal>
+                <Signal>z80/REG[36]</Signal>
+                <Signal>z80/REG[35]</Signal>
+                <Signal>z80/REG[34]</Signal>
+                <Signal>z80/REG[33]</Signal>
+                <Signal>z80/REG[32]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="SP" restorename="z80/REG[31:16]">
+                <Signal>z80/REG[31]</Signal>
+                <Signal>z80/REG[30]</Signal>
+                <Signal>z80/REG[29]</Signal>
+                <Signal>z80/REG[28]</Signal>
+                <Signal>z80/REG[27]</Signal>
+                <Signal>z80/REG[26]</Signal>
+                <Signal>z80/REG[25]</Signal>
+                <Signal>z80/REG[24]</Signal>
+                <Signal>z80/REG[23]</Signal>
+                <Signal>z80/REG[22]</Signal>
+                <Signal>z80/REG[21]</Signal>
+                <Signal>z80/REG[20]</Signal>
+                <Signal>z80/REG[19]</Signal>
+                <Signal>z80/REG[18]</Signal>
+                <Signal>z80/REG[17]</Signal>
+                <Signal>z80/REG[16]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="z80/REG[15:0]">
+                <Signal>z80/REG[15]</Signal>
+                <Signal>z80/REG[14]</Signal>
+                <Signal>z80/REG[13]</Signal>
+                <Signal>z80/REG[12]</Signal>
+                <Signal>z80/REG[11]</Signal>
+                <Signal>z80/REG[10]</Signal>
+                <Signal>z80/REG[9]</Signal>
+                <Signal>z80/REG[8]</Signal>
+                <Signal>z80/REG[7]</Signal>
+                <Signal>z80/REG[6]</Signal>
+                <Signal>z80/REG[5]</Signal>
+                <Signal>z80/REG[4]</Signal>
+                <Signal>z80/REG[3]</Signal>
+                <Signal>z80/REG[2]</Signal>
+                <Signal>z80/REG[1]</Signal>
+                <Signal>z80/REG[0]</Signal>
             </Bus>
         </SignalList>
         <Triggers>
@@ -169,5 +363,5 @@
             <Expression>M2</Expression>
         </Expressions>
     </AoCore>
-    <GAO_ID>0011010101001011</GAO_ID>
+    <GAO_ID>1100001100110011</GAO_ID>
 </GAO_CONFIG>
