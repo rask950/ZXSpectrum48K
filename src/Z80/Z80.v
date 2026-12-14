@@ -1600,7 +1600,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		
 		STATE_M1T4L: begin												// Base address to WZ
 		   `REG_WZ				<= `CUR_HL;
-			FSM_STATE		<= (IX|IY) ? STATE_MR1T1H : STATE_MR2T1H;
+			FSM_STATE			<= (IX|IY)	? STATE_MR1T1H
+											: STATE_MR2T1H;
 		end
 
 
@@ -1710,28 +1711,28 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	end
 
 	PLA_EI: begin														// M1(4) EI
-		if (FSM_STATE == STATE_M1T4L) begin
-			{ IFF1, IFF2 }		<= { TRUE, TRUE };						// Set interrupt enable FFs
+		if (FSM_STATE == STATE_M1T4H) begin
+		//	{ IFF1, IFF2 }		<= { TRUE, TRUE };						// Set interrupt enable FFs ********* DEBUG
 			FSM_STATE		<= STATE_M1T1H;							// Do not execute LAST_M, just start the next instruction
 		end
 	end
 
 	PLA_CCF: begin														// M1(4) CCF
-		if (FSM_STATE == STATE_M1T4L) begin
+		if (FSM_STATE == STATE_M1T4H) begin
 		   `CUR_F[FLAG_C]		<= ~`CUR_F[FLAG_C];						// Invert the carry
 			FSM_LAST_M			<= TRUE;
 		end
 	end
 
 	PLA_SCF: begin														// M1(4) SCF
-		if (FSM_STATE == STATE_M1T4L) begin
+		if (FSM_STATE == STATE_M1T4H) begin
 		   `CUR_F[FLAG_C]		<= TRUE;								// Set the carry
 			FSM_LAST_M			<= TRUE;
 		end
 	end
 
 	PLA_CPL: begin														// M1(4) CPL
-		if (FSM_STATE == STATE_M1T4L) begin
+		if (FSM_STATE == STATE_M1T4H) begin
 		   `CUR_A				<= ~`CUR_A;								// Invert A
 		   `CUR_F[FLAG_H]		<= TRUE;								// Set H and N
 		   `CUR_F[FLAG_N]		<= TRUE;
@@ -1764,11 +1765,11 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 				ALU_OP2[7:4]	<= 8'h6;
 				end
 			end	
+ 			FSM_LAST_M			<= TRUE;
 		end
 
 		STATE_M1T4L: begin
            `CUR_A				<= ALU_RESULT;
- 			FSM_LAST_M			<= TRUE;
 		end
 		
 		endcase
@@ -1930,7 +1931,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 			FSM_STATE.T	<= STATE_T6H;
 		end
 
-		STATE_M1T6L: begin
+		STATE_M1T6H: begin
 			REG.R16[REG16_INDEX]<= INC_OUT;
 			FSM_LAST_M			 <= TRUE;
 		end
@@ -2072,8 +2073,9 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		STATE_M1T4L: begin
 			CC_INDEX			<= { 1'b0, OPCODE_REG[4:3] };			// Begin decoding CC
 			CC_INFLAGS			<= `CUR_F;
-			FSM_STATE		<= STATE_MR1T1H;						// We need to pick up the 1 byte displacement
+			FSM_STATE		<= STATE_MR1T1H;							// We need to pick up the 1 byte displacement
 		end
+
 
 
 		STATE_MR1T1H: begin												// MR(3) Read data byte
@@ -2084,14 +2086,14 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		STATE_MR1T3H: begin
 		   `REG_PC				<= INC_OUT;								// Update PC
 		   `REG_Z 				<= DATA_BUS;							// Save displacement in temp reg
+			FSM_LAST_M			<= OPCODE_REG[5] & ~CC_RESULT;			// Next cycle is last if jump not taken
 		end
 
 		STATE_MR1T3L: begin
-			if (~OPCODE_REG[5] | CC_RESULT)								// If taking the jump
-				FSM_STATE	<= STATE_GN1T1H;						// Start a general cycle to do calculation
-			else
-			   FSM_LAST_M		<= TRUE;								// else instruction is complete
+			FSM_STATE			<= FSM_LAST_M ? STATE_MR1T3L			// If this is the last cycle (jump not taken) stay in this state
+											  : STATE_GN1T1H;			// Else start a general cycle to do address calculation
 		end
+
 
 
 		STATE_GN1T1H:begin												// MG(5) Add displacement to PC
@@ -2123,8 +2125,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		STATE_GN1T4L:
 			FSM_STATE.T			<= STATE_T5H;
 
-		STATE_GN1T5L:
-		   FSM_LAST_M			<= TRUE;
+		STATE_GN1T5H:
+		   FSM_LAST_M			<= TRUE;								// Next cycle is last
 
 		endcase
 	end

@@ -35,13 +35,11 @@
                 <Signal>z80/REG_PC.L[0]</Signal>
             </Bus>
             <Signal capture_enable="true">z80/FSM_LAST_M</Signal>
-            <Bus capture_enable="true" name="z80/FSM_STATE.M[3:0]">
+            <Bus capture_enable="true" name="STATE" restorename="group_0[7:0]">
                 <Signal>z80/FSM_STATE.M[3]</Signal>
                 <Signal>z80/FSM_STATE.M[2]</Signal>
                 <Signal>z80/FSM_STATE.M[1]</Signal>
                 <Signal>z80/FSM_STATE.M[0]</Signal>
-            </Bus>
-            <Bus capture_enable="true" name="z80/FSM_STATE.T[3:0]">
                 <Signal>z80/FSM_STATE.T[3]</Signal>
                 <Signal>z80/FSM_STATE.T[2]</Signal>
                 <Signal>z80/FSM_STATE.T[1]</Signal>
@@ -51,7 +49,7 @@
             <Signal capture_enable="true">z80/RD</Signal>
             <Signal capture_enable="true">z80/WR</Signal>
             <Signal capture_enable="true">z80/MREQ</Signal>
-            <Bus capture_enable="true" name="z80/REG_WZ.H[7:0]">
+            <Bus capture_enable="true" name="W" restorename="z80/REG_WZ.H[7:0]">
                 <Signal>z80/REG_WZ.H[7]</Signal>
                 <Signal>z80/REG_WZ.H[6]</Signal>
                 <Signal>z80/REG_WZ.H[5]</Signal>
@@ -61,7 +59,7 @@
                 <Signal>z80/REG_WZ.H[1]</Signal>
                 <Signal>z80/REG_WZ.H[0]</Signal>
             </Bus>
-            <Bus capture_enable="true" name="z80/REG_WZ.L[7:0]">
+            <Bus capture_enable="true" name="Z" restorename="z80/REG_WZ.L[7:0]">
                 <Signal>z80/REG_WZ.L[7]</Signal>
                 <Signal>z80/REG_WZ.L[6]</Signal>
                 <Signal>z80/REG_WZ.L[5]</Signal>
@@ -70,6 +68,26 @@
                 <Signal>z80/REG_WZ.L[2]</Signal>
                 <Signal>z80/REG_WZ.L[1]</Signal>
                 <Signal>z80/REG_WZ.L[0]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="A" restorename="z80/REG[143:136]">
+                <Signal>z80/REG[143]</Signal>
+                <Signal>z80/REG[142]</Signal>
+                <Signal>z80/REG[141]</Signal>
+                <Signal>z80/REG[140]</Signal>
+                <Signal>z80/REG[139]</Signal>
+                <Signal>z80/REG[138]</Signal>
+                <Signal>z80/REG[137]</Signal>
+                <Signal>z80/REG[136]</Signal>
+            </Bus>
+            <Bus capture_enable="true" name="F" restorename="z80/REG[135:128]">
+                <Signal>z80/REG[135]</Signal>
+                <Signal>z80/REG[134]</Signal>
+                <Signal>z80/REG[133]</Signal>
+                <Signal>z80/REG[132]</Signal>
+                <Signal>z80/REG[131]</Signal>
+                <Signal>z80/REG[130]</Signal>
+                <Signal>z80/REG[129]</Signal>
+                <Signal>z80/REG[128]</Signal>
             </Bus>
         </SignalList>
         <Triggers>
@@ -102,7 +120,18 @@
                     </Bus>
                 </SignalList>
             </Trigger>
-            <Trigger index="2"/>
+            <Trigger index="2">
+                <SignalList>
+                    <Signal>z80/REG[159]</Signal>
+                    <Signal>z80/REG[158]</Signal>
+                    <Signal>z80/REG[157]</Signal>
+                    <Signal>z80/REG[156]</Signal>
+                    <Signal>z80/REG[155]</Signal>
+                    <Signal>z80/REG[154]</Signal>
+                    <Signal>z80/REG[153]</Signal>
+                    <Signal>z80/REG[152]</Signal>
+                </SignalList>
+            </Trigger>
             <Trigger index="3"/>
             <Trigger index="4"/>
             <Trigger index="5"/>
@@ -120,7 +149,7 @@
         <MatchUnits>
             <MatchUnit index="0" enabled="1" match_type="1" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="F" value1="0" trigger="0"/>
             <MatchUnit index="1" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="0001000111001011" value1="0000000000000000" trigger="1"/>
-            <MatchUnit index="2" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="" value1=""/>
+            <MatchUnit index="2" enabled="1" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="00111111" value1="00000000" trigger="2"/>
             <MatchUnit index="3" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="" value1=""/>
             <MatchUnit index="4" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="" value1=""/>
             <MatchUnit index="5" enabled="0" match_type="0" counter_enable="0" counter_width="2" counter="2" countinuous="0" func="0" value0="" value1=""/>
@@ -137,8 +166,8 @@
         </MatchUnits>
         <Expressions type="Static">
             <Expression>M0</Expression>
-            <Expression>M1</Expression>
+            <Expression>M2</Expression>
         </Expressions>
     </AoCore>
-    <GAO_ID>0101011001101100</GAO_ID>
+    <GAO_ID>0011010101001011</GAO_ID>
 </GAO_CONFIG>
