@@ -1008,7 +1008,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	end
 
 	PLA_LDHL_MM,														// M1(4,3,3)			LD HL,(nn)				0010_1010	
-	PLA_LDRR_MM: begin													// M1([4],4,3,3)		LD BC/DE/HL/SP,(nn)		00xx_1011
+	PLA_LDRR_MM: begin													// M1([4],4,3,3)		LD (nn),rr/rr,(nn)		00xx_1011
 
 		case(FSM_STATE)
 
@@ -1045,8 +1045,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 			CPU_REG_NUM			<= { 1'b0, OPCODE_REG[5:4] };			// Start decode - 16 bit reg set 0 (BC/DE/HL/SP)
 
-			FSM_STATE		<= OPCODE_REG[3] ? STATE_MR3T1H
-											 	 : STATE_MW1T1H;
+			FSM_STATE			<= OPCODE_REG[3] ? STATE_MR3T1H			// LD rr,(nn) - Read
+											 	 : STATE_MW1T1H;		// LD (nn),rr - Write
 		end
 
 
@@ -1056,7 +1056,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 
 		STATE_MR3T3L: begin												// Prepare to read high byte
-			FSM_STATE		<= STATE_MR4T1H;
+			FSM_STATE			<= STATE_MR4T1H;
 		end
 
 
@@ -1715,7 +1715,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 	PLA_EI: begin														// M1(4) EI
 		if (FSM_STATE == STATE_M1T4L) begin
-		  { IFF1, IFF2 }		<= { TRUE, TRUE };
+		//  { IFF1, IFF2 }		<= { TRUE, TRUE };						// *************** DEBUG
 			FSM_STATE			<= STATE_M1T1H;							// Do not execute LAST_M, just start the next instruction
 		end																// So there will be no check for an interrupt until AFTER the next one
 	end
@@ -2019,12 +2019,16 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		STATE_MR1T1H: begin												// MR(3) Read the displacement
 			ADDRESS_BUS			<= `REG_PC;
 			INC_SET				<= INC_ADD16;							// Set incrementer add
+		end
+
+		STATE_MR1T3H: begin
 			FSM_LAST_M			<= ALU_OUTFLAGS[FLAG_Z];				// If Z then B = 0 so instruction is complete
 		end
 
 		STATE_MR1T3L: begin												// Take jump if NZ, do not save flags
 		   `REG_PC				<= INC_OUT;								// Update PC
 		   `REG_Z				<= DATA_BUS;							// And read displacement into temp reg
+		   
 			if (!FSM_LAST_M)	FSM_STATE <= STATE_GN1T1H;				// Start a general cycle to do calculation
 		end
 

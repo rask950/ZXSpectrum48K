@@ -104,7 +104,7 @@ ZX_Spectrum_MEM mem(
 ZX_Spectrum_Z80 z80(
 
 	.CLK(						CLK_7),
-	.RESET(						BTN),
+	.RESET(						BTN),									// ********* DEBUG - ULA_RESET
 	
 	.DATA_BUS(					CPU_DATA_BUS),
 
@@ -118,7 +118,7 @@ ZX_Spectrum_Z80 z80(
 	.RD(						CPU_RD),
 	.WR(						CPU_WR),
 	.RFSH(						CPU_RFSH),
-	.WAIT(						CPU_WAIT),
+	.WAIT(						INACTIVE),								// *************** DEBUG - CPU_WAIT
 	.HALT(						CPU_HALT)
 );
 
