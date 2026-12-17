@@ -66,9 +66,9 @@ assign		PAGING 				= IO_PORT_MEM;							// Connect the memory paging register to
 initial begin
 
 	IO_PORT_ULA					= 8'd0;									// Page in SD Rom and 48K ROM at 
-	IO_PORT_MEM					= 8'b00000000;							// Testing ROM paged in and locked ******** DEBUG
-								//8'b01010000;							// Default page-in SD card mem
-
+	//IO_PORT_MEM				= 8'b00000000;							// Testing ROM paged in and locked ******** DEBUG
+	IO_PORT_MEM					= 8'b01010000;							// Default page-in SD card mem
+	
 end
 
 ////////////////////////////////////////////////////////////////////////
@@ -303,8 +303,8 @@ always @ (posedge CLK_7) begin
 
 	if (RESET) begin
 		IO_PORT_ULA <= 8'd0;
-//		IO_PORT_MEM <= { 1'b0, IO_PORT_MEM[6], 6'b010000 };			// Page in SD ROM and unlock but don't change the ROM paging bit
-		IO_PORT_MEM <= 8'b00100000;									// Test reset direct to BASIC ROM ********* DEBUG
+		IO_PORT_MEM <= { 1'b0, IO_PORT_MEM[6], 6'b010000 };			// Page in SD ROM and unlock but don't change the ROM paging bit
+//		IO_PORT_MEM <= 8'b00100000;									// Test reset direct to BASIC ROM ********* DEBUG
 	end
 
 	if (~(CPU_IORQ | CPU_WR)) begin									// IO Port write
