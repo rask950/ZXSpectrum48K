@@ -1220,8 +1220,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 	PLA_EX_DEHL: begin													// M1(4) EX DE,HL
 		if (FSM_STATE == STATE_M1T4H) begin
-		   `CUR_HL				<= `CUR_DE;								// This one swaps the actual values
-		   `CUR_DE				<= `CUR_HL;
+		   `CUR_HL				<=`CUR_DE;								// This one swaps the actual values
+		   `CUR_DE				<=`CUR_HL;
 			FSM_LAST_M			<= TRUE;
 		end
 	end
@@ -1550,7 +1550,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		case(FSM_STATE)
 
 		STATE_M1T4L: begin												// Begin read cycle for immediate value
-			FSM_STATE		<= STATE_MR1T1H;
+			FSM_STATE			<= STATE_MR1T1H;
 		end
 
 
@@ -2348,23 +2348,18 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 		
 		STATE_M1T4H: begin
-			if (IX|IY) begin
-				ALU_OPCODE		<= ALU_ADC;								// Prepare to add displacement (already in OP2)
-				ALU_OP1			<=`REG_Z;								// To temp reg
-				ALU_INFLAGS		<= 8'd0;								// Clear carry
-			end
+			ALU_OPCODE			<= ALU_ADC;								// Prepare to add displacement (already in OP2)
+			ALU_OP1				<=`REG_Z;								// To temp reg
+			ALU_INFLAGS			<= 8'd0;								// Clear carry
 		end
 
 		STATE_M1T4L: begin
-			if (IX|IY) begin
-			   `REG_Z			<= ALU_RESULT;							// Low byte result to Z
-				FSM_STATE.T		<= STATE_T5H;							// Continue addition for (IX/IY)
-			end else begin
-				FSM_STATE		<= STATE_MR1T1H;						// Go to mem read for (HL)
-			end
+			FSM_STATE			<= (IX|IY)	? STATE_M1T5H
+											: STATE_MR1T1H;
 		end
 
 		STATE_M1T5H: begin
+		   `REG_Z				<= ALU_RESULT;							// Low byte result to Z
 			ALU_OP1				<=`REG_W;
 			ALU_OP2				<= {8{ ALU_OP2[7] }};					// This is 255 or 0 depending on the sign of OP2
 			ALU_INFLAGS			<= ALU_OUTFLAGS;						// Also need the flags for any carry
@@ -2472,23 +2467,18 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 		
 		STATE_M1T4H: begin
-			if (IX|IY) begin
-				ALU_OPCODE		<= ALU_ADC;								// Prepare to add displacement (already in OP2)
-				ALU_OP1			<=`REG_Z;								// To temp reg
-				ALU_INFLAGS		<= 8'd0;								// Clear carry
-			end
+			ALU_OPCODE			<= ALU_ADC;								// Prepare to add displacement (already in OP2)
+			ALU_OP1				<=`REG_Z;								// To temp reg
+			ALU_INFLAGS			<= 8'd0;								// Clear carry
 		end
 
 		STATE_M1T4L: begin
-			if (IX|IY) begin
-			   `REG_Z			<= ALU_RESULT;							// Low byte result to Z
-				FSM_STATE.T		<= STATE_T5H;							// Continue addition for (IX/IY)
-			end else begin
-				FSM_STATE		<= STATE_MR1T1H;						// Go to mem read for (HL)
-			end
+			FSM_STATE			<= (IX|IY)	? STATE_M1T5H
+											: STATE_MR1T1H;
 		end
 
 		STATE_M1T5H: begin
+		   `REG_Z				<= ALU_RESULT;							// Low byte result to Z
 			ALU_OP1				<=`REG_W;
 			ALU_OP2				<= {8{ ALU_OP2[7] }};					// This is 255 or 0 depending on the sign of OP2
 			ALU_INFLAGS			<= ALU_OUTFLAGS;						// Also need the flags for any carry
@@ -2814,11 +2804,11 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		case(FSM_STATE)
 		
 		STATE_M1T4L: begin
-			FSM_STATE.T	<= STATE_T5H;									// Extra M1 cycle for something
+			FSM_STATE.T			<= STATE_T5H;							// Extra M1 cycle for something
 		end
 		
 		STATE_M1T5L: begin												// Begin memory read
-			FSM_STATE		<= STATE_MR1T1H;
+			FSM_STATE			<= STATE_MR1T1H;
 		end
 
 
@@ -2858,7 +2848,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		STATE_GN1T1L: begin
 			ADDRESS_BUS			<= `REG_PC;								// Step back and do the instruction again
 			INC_SET[0]			<= TRUE;								// Set to SUB
-			FSM_STATE.T	<= STATE_T2H;
+			FSM_STATE.T			<= STATE_T2H;
 		end
 
 		STATE_GN1T2L: begin
