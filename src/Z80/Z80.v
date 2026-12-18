@@ -203,8 +203,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	end
 
 	STATE_M1T2L: begin													// Execute T2 again if WAIT is active
-		FSM_STATE.T 			<= WAIT ? STATE_T3H						// If wait is active, redo T2H else continue to T3H
-										: STATE_T2H;
+		FSM_STATE.T 			<= WAIT ? STATE_T3H	: STATE_T2H;		// If wait is active, redo T2H else continue to T3H
+										
 	end
 
 	STATE_M1T3H: begin													// T3 - Prepare to refresh & Instruction decode
@@ -261,12 +261,11 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	end
 
 	STATE_NIT2L: begin													// Execute T2 again if WAIT is active
-		FSM_STATE.T				<= WAIT ? STATE_T3H
-										: STATE_T2H;
+		FSM_STATE.T				<= WAIT ? STATE_T3H : STATE_T2H;
 	end
 
 	STATE_NIT3H: begin													// T3 - Prepare to refresh  NO INSTRUCTION READ
-		ADDRESS_BUS				<= `REG_IR;
+		ADDRESS_BUS				<=`REG_IR;
 		M1			 			<= INACTIVE;
 		RD			 			<= INACTIVE;
 		MREQ					<= INACTIVE;
@@ -293,8 +292,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	end
 
 	STATE_MRT2L: begin													// Execute T2 again if WAIT is active
-		FSM_STATE.T				<= WAIT ? STATE_T3H 
-										: STATE_T2H;
+		FSM_STATE.T				<= WAIT ? STATE_T3H : STATE_T2H;
 	end
 
 	STATE_MRT3H: begin													// [Data can be read here]
@@ -331,9 +329,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	end
 
 	STATE_MWT2L: begin													// Execute T2 again if WAIT is active
-		WR						<= ~WAIT;								// WR becomes active until wait becomes inactive
-		FSM_STATE.T				<=  WAIT ? STATE_T3H
-										 : STATE_T2H;
+		WR						<= ~WAIT;								// WR becomes active when wait becomes inactive
+		FSM_STATE.T				<=  WAIT ? STATE_T3H : STATE_T2H;
 	end
 
 	STATE_MWT3H: begin
@@ -379,8 +376,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	end
 
 	STATE_IRT3L: begin													// Execute T3 again if WAIT is active
-		FSM_STATE.T				<= WAIT ? STATE_T4H
-										: STATE_T3H;
+		FSM_STATE.T				<= WAIT ? STATE_T4H : STATE_T3H;
 	end
 
 	STATE_IRT4H: begin
@@ -418,8 +414,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	end
 
 	STATE_IWT3L: begin													// Execute TW again if WAIT is active
-		FSM_STATE.T				<= WAIT ? STATE_T4H
-										: STATE_T3H;
+		FSM_STATE.T				<= WAIT ? STATE_T4H : STATE_T3H;
 	end
 
 	STATE_IWT4H: begin
@@ -1113,7 +1108,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 	end
 	
-	PLA_POP: begin														// M1(4,3,3) 			POP BC/DE/HL/IX/IY/AF	11xx_0001
+	PLA_POP: begin														// M1([4],4,3,3)		POP BC/DE/HL/IX/IY/AF	11xx_0001
 
 		case(FSM_STATE)
 
@@ -1154,7 +1149,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 	end
 
-	PLA_PUSH: begin														// M1(4/5) PUSH [BC/DE/HL/IX/IY/AF]
+	PLA_PUSH: begin														// M1([4],5,3,3)		PUSH BC/DE/HL/IX/IY/AF	11xx_0101
 
 		case(FSM_STATE)
 
@@ -1165,7 +1160,6 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 			STATE_M1T5L: begin
 			  `REG_WZ			<= REG.R16[REG16_INDEX];				// Value to write to temp reg
-
 				FSM_STATE		<= STATE_MW1T1H;						// PUSH Takes an extra cycle for some reason
 			end
 
@@ -1201,24 +1195,24 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 	end
 
-		////////////////////////////////////////////////////////////////////////////
-		// Exchange, block transfer and search group
+	////////////////////////////////////////////////////////////////////////////
+	// Exchange, block transfer and search group
 
-	PLA_EXX: begin														// M1(4) EXX
+	PLA_EXX: begin														// M1(4)				EXX						1101_1001
 		if (FSM_STATE == STATE_M1T4H) begin								// Invert EXX
 			EXX					<= ~EXX;
 			FSM_LAST_M			<= TRUE;
 		end
 	end
 
-	PLA_EX_AFAF: begin													// M1(4) EX AF,AF'
+	PLA_EX_AFAF: begin													// M1(4)				EX AF,AF'				0000_1000
 		if (FSM_STATE == STATE_M1T4H) begin								// Invert EXA
 			EXA					<= ~EXA;
 			FSM_LAST_M			<= TRUE;
 		end
 	end
 
-	PLA_EX_DEHL: begin													// M1(4) EX DE,HL
+	PLA_EX_DEHL: begin													// M1(4)				EX DE,HL				1110_1011
 		if (FSM_STATE == STATE_M1T4H) begin
 		   `CUR_HL				<=`CUR_DE;								// This one swaps the actual values
 		   `CUR_DE				<=`CUR_HL;
@@ -1226,7 +1220,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 	end
 
-	PLA_EX_SPHL: begin													// M1(4) EX (SP),HL/IX/IY
+	PLA_EX_SPHL: begin													// M1([4],4,3,4,3,5)	EX (SP),HL/IX/IY		1110_0011
 
 		case(FSM_STATE)
 		
@@ -1237,8 +1231,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 
 		STATE_MR1T1H: begin												// MR(3)
-			ADDRESS_BUS			<=`REG_SP;							// SP to address bus
-			INC_SET				<= INC_ADD16;						// Set incrementer to add 16 bits
+			ADDRESS_BUS			<=`REG_SP;								// SP to address bus
+			INC_SET				<= INC_ADD16;							// Set incrementer to add 16 bits
 		end
 
 		STATE_MR1T3H: begin												// Update address save low byte to temp register
@@ -1296,7 +1290,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_LDDIR:begin														// M1([4],4,3,5,[5]) LDI/LDIR/LDD/LDDR
+	PLA_LDDIR:begin														// M1([4],4,3,5,[5])	LDI/LDIR/LDD/LDDR		101x_x000
 
 		case(FSM_STATE)
 
@@ -1308,7 +1302,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 
 			STATE_MR1T1H: begin											// MR(3)
-				ADDRESS_BUS		<= `CUR_HL;								// HL to address bus
+				ADDRESS_BUS		<=`CUR_HL;								// HL to address bus
 			end
 
 			STATE_MR1T3L: begin
@@ -1374,7 +1368,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_CPDIR: begin													// M1(4) CPI/CPIR/CPD/CPDR
+	PLA_CPDIR: begin													// M1([4],4,3,5,[5])	CPI/CPIR/CPD/CPDR		101x_x001
 
 		case(FSM_STATE)
 
@@ -1467,7 +1461,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		////////////////////////////////////////////////////////////////////////////
 		// 8-Bit arithmetic group
 
-	PLA_ARI_HXY: begin													// M1(4) ADD/ADC/SUB/SBC/AND/XOR/OR/CP (HL/IX+n/IY+n)
+	PLA_ARI_HXY: begin													// M1([4],4,[3])		ARI (HL/IX+n/IY+n)		10xx_x110
 		
 		case(FSM_STATE)
 		
@@ -1545,7 +1539,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_ARI_N: begin													// M1(4) ADD/ADC/SUB/SBC/AND/XOR/OR/CP n
+	PLA_ARI_N: begin													// M1(4,3)				ARI r,n					11xx_x110
 		
 		case(FSM_STATE)
 
@@ -1577,7 +1571,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_ARI_R: begin													// M1(4) ADD/ADC/SUB/SBC/AND/XOR/OR/CP r
+	PLA_ARI_R: begin													// M1(4)				ARI r,r					10xx_xyyy
 
 		case(FSM_STATE)
 
@@ -1601,7 +1595,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_IDC_HXY: begin													// M1(4) INC/DEC (HL/IX+n/IY+n)
+	PLA_IDC_HXY: begin													// M1(4) 				INC/DEC (HL/IX+n/IY+n)	0011_0100
 
 		case(FSM_STATE)
 		
@@ -1686,7 +1680,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_IDC_R: begin													// M1(4) INC/DEC r
+	PLA_IDC_R: begin													// M1(4) 				INC/DEC r				00xx_x100
+
 
 		case(FSM_STATE)
 
@@ -1714,35 +1709,36 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		////////////////////////////////////////////////////////////////////////////
 		// General purpose group
 
-	PLA_DI: begin														// M1(4) DI
+	PLA_DI: begin														// M1(4) 				DI						1111_0011
+
 		if (FSM_STATE == STATE_M1T4H) begin
 		  { IFF1, IFF2 }		<= { FALSE, FALSE };					// Reset interrupt enable FFs
 			FSM_LAST_M			<= TRUE;								// Next cycle (T4L) will be last
 		end
 	end
 
-	PLA_EI: begin														// M1(4) EI
+	PLA_EI: begin														// M1(4) 				EI						1111_1011
 		if (FSM_STATE == STATE_M1T4L) begin
 		  { IFF1, IFF2 }		<= { TRUE, TRUE };
 			FSM_STATE			<= STATE_M1T1H;							// Do not execute LAST_M, just start the next instruction
 		end																// So there will be no check for an interrupt until AFTER the next one
 	end
 
-	PLA_CCF: begin														// M1(4) CCF
+	PLA_CCF: begin														// M1(4) 				CCF						0011_1111
 		if (FSM_STATE == STATE_M1T4H) begin
 		   `CUR_F[FLAG_C]		<= ~`CUR_F[FLAG_C];						// Invert the carry
 			FSM_LAST_M			<= TRUE;
 		end
 	end
 
-	PLA_SCF: begin														// M1(4) SCF
+	PLA_SCF: begin														// M1(4) 				SCF						0011_0111
 		if (FSM_STATE == STATE_M1T4H) begin
 		   `CUR_F[FLAG_C]		<= TRUE;								// Set the carry
 			FSM_LAST_M			<= TRUE;
 		end
 	end
 
-	PLA_CPL: begin														// M1(4) CPL
+	PLA_CPL: begin														// M1(4) 				CPL						0010_1111
 		if (FSM_STATE == STATE_M1T4H) begin
 		   `CUR_A				<= ~`CUR_A;								// Invert A
 		   `CUR_F[FLAG_H]		<= TRUE;								// Set H and N
@@ -1751,7 +1747,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 	end
 
-	PLA_DAA: begin														// M1(4) DAA
+	PLA_DAA: begin														// M1(4)				DAA						0010_0111
 
         case(FSM_STATE)
 
@@ -1786,14 +1782,14 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_IM: begin														// M1(4) IM n
+	PLA_IM: begin														// M1(4)				IM n					010x_x110
 		if (FSM_STATE == STATE_M1T4H) begin
 			INT_MODE			<= OPCODE_REG[4:3];						// This is 00-IM 0, 10-IM1, 11-IM2
 			FSM_LAST_M			<= TRUE;
 		end
 	end
 
-	PLA_NEG: begin														// M1(4) NEG
+	PLA_NEG: begin														// M1(4) 				NEG						0100_0100
 
 		case(FSM_STATE)
 		
@@ -1816,7 +1812,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		////////////////////////////////////////////////////////////////////////////
 		// 16-Bit arithmetic group
 
-	PLA_ADHL_RR: begin													// M1(4,4,3) ADD HL,rr
+	PLA_ADHL_RR: begin													// M1(4,4,3) 			ADD HL,rr				00xx_1001
 
 		case(FSM_STATE)
 
@@ -1873,7 +1869,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_ASHL_RR: begin													// M1(4) ADC HL,rr (bit3=0)/SBC HL,rr (bit3=1)
+	PLA_ASHL_RR: begin													// M1([4],4,4,3) 		ADC/SBC HL,rr			01xx_y010
 		
 		case(FSM_STATE)
 
@@ -1930,7 +1926,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		
 		end
 
-	PLA_IDC_RR: begin													// M1(6) INC (bit3=0)/DEC (bit3=1) BC/DE/HL/IX/IY/SP
+	PLA_IDC_RR: begin													// M1([4],6) 			INC/DEC BC/DE/HL/SP		00xx_0011
 
 		case(FSM_STATE)
 
@@ -1956,7 +1952,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		////////////////////////////////////////////////////////////////////////////
 		// Jump group
 
-	PLA_JP_HXY: begin													// M1(4) JP (HL/IX/IY)
+	PLA_JP_HXY: begin													// M1([4],4)			JP (HL/IX/IY)			1110_1001
 
 		if (FSM_STATE == STATE_M1T4H) begin
 		   `REG_PC	  			<= `CUR_HL;
@@ -1964,8 +1960,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 	end
 
-	PLA_JP_NN,															// M1(4) JP nn
-	PLA_JPCC_NN: begin													// M1(4) JP cc,nn
+	PLA_JP_NN,															// M1(4) 				JP nn					1100_0011
+	PLA_JPCC_NN: begin													// M1(4) 				JP cc,nn				11xx_x010
 
 		case(FSM_STATE)
 
@@ -2006,7 +2002,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_DJNZ_N: begin													// M1(5) DJNZ n
+	PLA_DJNZ_N: begin													// M1(5,3,[5])			DJNZ n					0001_0000
 
 		case(FSM_STATE)
 
@@ -2080,8 +2076,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_JR_N,															// M1(4) JR n
-	PLA_JRCC_N: begin													// M1(4) JR cc,n
+	PLA_JR_N,															// M1(4) 				JR n					0001_1000
+	PLA_JRCC_N: begin													// M1(4) 				JR cc,n					001x_x000
 
 		case(FSM_STATE)
 
@@ -2145,11 +2141,11 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-		////////////////////////////////////////////////////////////////////////////
-		// Call/Return group
+	////////////////////////////////////////////////////////////////////////////
+	// Call/Return group
 
-	PLA_CALL_NN,														// M1(4) CALL nn
-	PLA_CLCC_NN: begin													// M1(4) CALL cc,nn
+	PLA_CALL_NN,														// M1(4,3,4,3,3)		CALL nn					1100_1101
+	PLA_CLCC_NN: begin													// M1(4,3,[4],[3],3)	CALL cc,nn				11xx_x100
 
 		case(FSM_STATE)
 
@@ -2223,10 +2219,10 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		endcase
 	end
 
-	PLA_RET,															// M1(4,3,3) RET 		C9 - 1100_1001
-	PLA_RET_CC,															// M1(4,3,3) RETI	[ED]4D - 0100_1101
-	PLA_RET_NI: begin													// M1(4,3,3) RETN   [ED]45 - 0100_0101
-																		// M1(5,3,3) RET cc     C0 - 11xx_x000
+	PLA_RET,															// M1(4,3,3) 			RET 					1100_1001
+	PLA_RET_CC,															// M1(4,3,3) 			RETI					0100_1101
+	PLA_RET_NI: begin													// M1(4,3,3)			RETN					0100_0101
+																		// M1(5,3,3) 			RET cc					11xx_x000
 		case(FSM_STATE)
 
 		STATE_M1T4L: begin												// If no condition, return immediately else start extra cycle
@@ -2525,7 +2521,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		STATE_M1T4H: begin
 			ALU_OPCODE			<= { ALU_SHR, OPCODE_REG[5:3] };		// Shift/rotate opcodes 01zzz
 			ALU_OP1				<= REG.R8[REG8_INDEX];
-			ALU_INFLAGS			<= `CUR_F;
+			ALU_INFLAGS			<=`CUR_F;
 			FSM_LAST_M			<= TRUE;
 		end
 
@@ -2693,7 +2689,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		case(FSM_STATE)
 
 			STATE_M1T4L: begin
-				ADDRESS_BUS		<= `CUR_BC;
+				ADDRESS_BUS		<=`CUR_BC;
 				CPU_REG_NUM		<= OPCODE_REG[5:3];						// Reg decode
 				FSM_STATE		<= OPCODE_REG[0] ? STATE_IWT1H
 												 : STATE_IRT1H;
@@ -2703,12 +2699,12 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 			STATE_IRT4H: begin											// IR(4)
 				ALU_OPCODE		<= ALU_FLG;								// Set flags only
 				ALU_OP1			<= DATA_BUS;
-				ALU_INFLAGS		<= `CUR_F;
+				ALU_INFLAGS		<=`CUR_F;
 				FSM_LAST_M		<= TRUE;
 			end
 
 			STATE_IRT4L: begin
-				REG.R8[REG8_INDEX]<= ALU_OP1;
+				REG.R8[REG8_INDEX] <= ALU_OP1;
 			   `CUR_F			<= ALU_OUTFLAGS;						// Set flags except C (passed thru from inflags)
 			end
 
@@ -2884,6 +2880,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 
 
+
 		STATE_MW1T1H: begin												// MW(4)
 			ADDRESS_BUS			<= INC_OUT;								// SP - 1
 			DATA_OUT			<=`REG_PCH;								// Stack PC high byte
@@ -2892,6 +2889,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		STATE_MW1T3L: begin
 			FSM_STATE			<= STATE_MW2T1H;
 		end		
+
 
 
 		STATE_MW2T1H: begin												// MW(4)
