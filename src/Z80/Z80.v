@@ -47,6 +47,12 @@ module ZX_Spectrum_Z80 (
 
 	reg					[ 7: 0]	DATA_OUT;								// Data bus output reg
 
+	REGS						REG;									// General purpose registers (indexed)
+
+	REGISTER					REG_IR;									// Registers that don't require an index
+	REGISTER					REG_PC;
+	REGISTER					REG_WZ;
+
 	assign DATA_BUS 			= WR ? 8'bz : DATA_OUT;					// Tri-state data bus based on WR (active low)
 
 initial begin
@@ -91,12 +97,6 @@ end
 	reg					[ 2: 0]	CPU_REG_NUM;							// Register decode bus
 	reg					[ 4: 0]	REG8_INDEX;								// Decoded index for 8 bit regs
 	reg					[ 3: 0]	REG16_INDEX;							// Decoded index for 16 bit regs
-
-	REGS						REG;									// General purpose registers (indexed)
-
-	REGISTER					REG_IR;									// Registers that don't require an index
-	REGISTER					REG_PC;
-	REGISTER					REG_WZ;
 
 REG_DECODE ZREG(
 	.IY(						IY),

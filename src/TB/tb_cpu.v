@@ -17,7 +17,7 @@ initial begin
 
 //	#0 $monitor("[%h] %h AD %h PC %h IX%b IY%b RD%b BT%b DB%h OP%h IX %h WZ %h - ALU [%b] OP1 %h OP2 %h R %h M %h", cnt, z80.FSM_STATE, CPU_ADDRESS_BUS, z80.REG.R16[12], z80.IX, z80.IY, CPU_RD, z80.BITS, CPU_DATA_BUS, z80.OPCODE_REG, z80.REG.R16[8], z80.REG.R16[13], z80.ZALU.ENABLE, z80.ZALU.OP1, z80.ZALU.OP2, z80.ZALU.RESULT, mem[10] );
 
-	#0 $monitor("[%h][%h] PC %h DB %h IFF %b%b OP %h AF %h BC %h DE %h HL %h WZ %h ALU [%b] OP1 %h OP2 %h R %h F %h MEM %h", cnt, z80.FSM_STATE, z80.REG.R16[12], CPU_DATA_BUS, z80.IFF1, z80.IFF2, z80.OPCODE_REG, z80.REG.R16[3], z80.REG.R16[0], z80.REG.R16[1], z80.REG.R16[2], z80.REG.R16[13], z80.ZALU.OPCODE, z80.ZALU.OP1, z80.ZALU.OP2, z80.ZALU.RESULT, z80.ZALU.OUTFLAGS, mem[z80.REG.R16[12]]);
+	#0 $monitor("[%h][%h%b] PC %h AB %h DB %h XYEB %b%b%b%b OP %h AF %h BC %h DE %h HL %h IX %h WZ %h ALU [%b] OP1 %h OP2 %h R %h F %h MEM %h", cnt, z80.FSM_STATE, z80.FSM_LAST_M, z80.REG_PC, CPU_ADDRESS_BUS, CPU_DATA_BUS, z80.IX, z80.IY, z80.BITS, z80.EXTD, z80.OPCODE_REG, z80.REG.R16[3], z80.REG.R16[0], z80.REG.R16[1], z80.REG.R16[2], z80.REG.R16[8], z80.REG_WZ, z80.ZALU.OPCODE, z80.ZALU.OP1, z80.ZALU.OP2, z80.ZALU.RESULT, z80.ZALU.OUTFLAGS, mem[z80.REG.R16[2]]);
 
 end
 
@@ -83,10 +83,10 @@ ZX_Spectrum_Z80 z80(
 	);
 
 		always @(*) begin
-			if (!(CPU_MREQ | CPU_WR)) mem[CPU_ADDRESS[3:0]] = CPU_DATA;
+			if (!(CPU_MREQ | CPU_WR)) mem[CPU_ADDRESS] = CPU_DATA;
 		end
 
-		assign CPU_DATA = CPU_MREQ | CPU_RD ? 8'bz : mem[CPU_ADDRESS[3:0]];
+		assign CPU_DATA = CPU_MREQ | CPU_RD ? 8'bz : mem[CPU_ADDRESS];
 
 	endmodule
 
