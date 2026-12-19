@@ -88,7 +88,7 @@ initial begin
 	IORQ						= INACTIVE;
 	RFSH						= INACTIVE;
 
-	`REG_PC						= 16'd0;					 			// Start execution here
+   `REG_PC						= 16'd0;					 			// Start execution here
 end
 
 	////////////////////////////////////////////////////////////////////////////
@@ -204,7 +204,6 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 	STATE_M1T2L: begin													// Execute T2 again if WAIT is active
 		FSM_STATE.T 			<= WAIT ? STATE_T3H	: STATE_T2H;		// If wait is active, redo T2H else continue to T3H
-										
 	end
 
 	STATE_M1T3H: begin													// T3 - Prepare to refresh & Instruction decode
@@ -541,15 +540,19 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 	PLA_HALT: begin														// M1(4)				HALT					0111_0110
 
-		if (FSM_STATE == STATE_M1T4H) begin
-			if (INT & NMI) begin                                		// No interrupt has happened
-				HALT			<= ACTIVE;								// HALT output goes active
-				FSM_STATE		<= STATE_NIT1H;							// Now start a pseudo M1 cycle which comes back here
-			end else begin
-				HALT			<= INACTIVE;							// HALT goes inactive
-				FSM_LAST_M		<= TRUE;								// Indicate HALT instruction complete
+		case(FSM_STATE)
+			STATE_M1T4H: begin
+				if (INT & NMI) begin
+					HALT			<= ACTIVE;								// HALT output goes active
+				end else begin
+					HALT			<= INACTIVE;							// HALT output goes inactive
+					FSM_LAST_M		<= TRUE;								// Indicate HALT instruction complete
+				end
 			end
-		end
+			STATE_M1T4L: begin
+				if (!FSM_LAST_M) 	FSM_STATE <= STATE_N1T4H;
+			end
+		endcase
 
 	end
 
@@ -562,8 +565,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 		STATE_M1T4L: begin
 		   `REG_WZ				<= `CUR_HL;								// Base address to WZ ####### CHECK TIMING
-			FSM_STATE			<= (IX|IY)  ? STATE_MR1T1H 
-											: STATE_MR2T1H;
+			FSM_STATE			<= (IX|IY)  ? STATE_MR1T1H : STATE_MR2T1H;
 		end
 
 
