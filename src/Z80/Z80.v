@@ -63,6 +63,8 @@ initial begin
 	FSM_STATE					= STATE_M1T1H;
 	FSM_LAST_M					= FALSE;
 
+	HALT						<= INACTIVE;
+
 	INT_MODE					= 0;									// Interrupt mode 0-2
 
 	IFF1						= FALSE;								// Interrupt enabled FF 1
@@ -175,6 +177,8 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		BITS					<= FALSE;
 		EXTD					<= FALSE;
 
+		HALT					<= INACTIVE;
+
 	   `REG_PC					<= 0;									// Execution restarts here
 
     end
@@ -246,13 +250,14 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	STATE_NIT1H: begin											    	// T1
 		ADDRESS_BUS 			<=`REG_PC;								// PC -> Address bus and incrementer (not used)
 		M1			    		<= ACTIVE;							    // M1 active
+		INC_SET					<= INC_ADD16;							// Set incrementer to add 16 bits
 		FSM_STATE.T				<= STATE_T1L;
 	end
 
 	STATE_NIT1L: begin											    	// One half-cycle later ...
 		MREQ					<= ACTIVE;
 		RD						<= ACTIVE;								// MREQ and RD go active
-		FSM_STATE.T				<= STATE_T2H;									// PC NOT updated
+		FSM_STATE.T				<= STATE_T2H;							// PC NOT updated
 	end
 
 	STATE_NIT2H: begin										    		// T2 - Process WAIT signal
@@ -462,19 +467,21 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 			OPCODE_REG 			<= 8'hFF;
 		   `REG_WZ				<= 16'h0066;							// NMI handler address
 			FSM_STATE			<= STATE_NIT1H;							// NMI ack cycle
+			HALT				<= INACTIVE;
 
 		end else if (~INT & IFF1) begin
 
-            IFF1           		<= FALSE;
             EXTD           		<= TRUE;								// STATE for interrupt cycle
 			OPCODE_REG			<= 8'hFE;
 		   `REG_WZ				<= 16'h0038;							// INT 1 handler address
 			FSM_STATE			<= STATE_NIT1H;							// INT 1 ack cycle
+			HALT				<= INACTIVE;
+            IFF1           		<= FALSE;
 
 		end else begin
 
             EXTD				<= FALSE;								// Clear the EXTD flag for next instruction
-			FSM_STATE			<= STATE_M1T1H;							// Continue M1 cycle
+			FSM_STATE			<= HALT	? STATE_M1T1H : STATE_NIT1H;							// Continue M1 cycle
 
 		end
 
@@ -540,19 +547,10 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 	PLA_HALT: begin														// M1(4)				HALT					0111_0110
 
-		case(FSM_STATE)
-			STATE_M1T4H: begin
-				if (INT & NMI) begin
-					HALT			<= ACTIVE;								// HALT output goes active
-				end else begin
-					HALT			<= INACTIVE;							// HALT output goes inactive
-					FSM_LAST_M		<= TRUE;								// Indicate HALT instruction complete
-				end
-			end
-			STATE_M1T4L: begin
-				if (!FSM_LAST_M) 	FSM_STATE <= STATE_NIT1H;
-			end
-		endcase
+		if (FSM_STATE == STATE_M1T4H) begin
+			HALT				<= ACTIVE;
+			FSM_LAST_M			<= TRUE;								// Indicate HALT instruction complete
+		end
 
 	end
 
