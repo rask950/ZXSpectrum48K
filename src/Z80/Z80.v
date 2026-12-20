@@ -1762,18 +1762,14 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 
 		STATE_M1T4H: begin
-			if (`CUR_F[FLAG_N]) begin									// If the previous operation was a subtraction
-				if (`CUR_F[FLAG_H] || `CUR_A[3:0] > 4'd5) begin
-					ALU_OP2[3:0]<= 8'hA;
-				end				
-			end else begin
-				if (`CUR_F[FLAG_H] || `CUR_A[3:0] > 4'd9) begin
-					ALU_OP2[3:0]<= 8'h6;
-				end
-				if (`CUR_F[FLAG_C] || `CUR_A[7:4] > 4'd9) begin			// Test upper nibble of A
-				ALU_OP2[7:4]	<= 8'h6;
-				end
-			end	
+            if (`CUR_F[FLAG_H] || `CUR_A[3:0] > 4'd9) begin
+                `CUR_F[FLAG_H] 	<= TRUE;
+                ALU_OP2[3:0]	<= 4'h6;
+            end
+            if (`CUR_F[FLAG_C] || `CUR_A[7:4] > 4'd9) begin				// Test upper nibble of A
+                `CUR_F[FLAG_C]	<= TRUE;
+                ALU_OP2[7:4]	<= 4'h6;
+            end
  			FSM_LAST_M			<= TRUE;
 		end
 
