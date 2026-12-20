@@ -550,7 +550,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 				end
 			end
 			STATE_M1T4L: begin
-				if (!FSM_LAST_M) 	FSM_STATE <= STATE_N1T4H;
+				if (!FSM_LAST_M) 	FSM_STATE <= STATE_NIT1H;
 			end
 		endcase
 
