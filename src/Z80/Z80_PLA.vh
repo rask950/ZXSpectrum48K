@@ -98,13 +98,13 @@ parameter PLA_RRLC_A  = 11'bz00000zz111;			// 07 - RLCA/RLA/RRCA/RRA
 
 parameter PLA_SHR_HXY = 11'bz0100zzz110;			// 06 - RLC/RL/RRC/RR/SLA/SRA/SLL/SRL (HL/IX+n/IY+n)
 parameter PLA_BIT_HXY = 11'bz0101zzz110;			// 46 - BIT n,(HL/IX+n/IY+n)
-parameter PLA_SET_HXY = 11'bz0110zzz110;			// 86 - SET n,(HL/IX+n/IY+n)
-parameter PLA_RES_HXY = 11'bz0111zzz110;			// C6 - RES n,(HL/IX+n/IY+n)
+parameter PLA_SET_HXY = 11'bz0111zzz110;			// 86 - SET n,(HL/IX+n/IY+n)
+parameter PLA_RES_HXY = 11'bz0110zzz110;			// C6 - RES n,(HL/IX+n/IY+n)
 
 parameter PLA_SHR_R	  = 11'bz0100zzzzzz;			// 00 - RLC/RL/RRC/RR/SLA/SRA/SLL/SRL r
 parameter PLA_BIT_R	  = 11'bz0101zzzzzz;			// 40 - BIT n,r
-parameter PLA_SET_R	  = 11'bz0110zzzzzz;			// 80 - SET n,r
-parameter PLA_RES_R	  = 11'bz0111zzzzzz;			// C0 - RES n,r
+parameter PLA_SET_R	  = 11'bz0111zzzzzz;			// 80 - SET n,r
+parameter PLA_RES_R	  = 11'bz0110zzzzzz;			// C0 - RES n,r
 
 parameter PLA_RLRD	  = 11'b0100110z111;			// 67 - RRD/6F - RLD
 
