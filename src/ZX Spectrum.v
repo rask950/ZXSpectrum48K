@@ -27,7 +27,8 @@ module top(
 	inout						USB1_DP,								// USB Data port 1
 	inout						USB1_DN,
 
-	input						BTN
+	input						BTN,
+	output						LED
 );
 
 `include "..\Global.vh"
@@ -74,6 +75,8 @@ wire							CLK_7;
 
 assign EXT_ADDRESS_BUS = CPU_ADDRESS_BUS[15:8];
 
+assign LED = CPU_HALT;
+
 ////////////////////////////////////////////////////////////////////////
 // Dual port memory module
 
@@ -111,7 +114,7 @@ ZX_Spectrum_Z80 z80(
 	.ADDRESS_BUS(				CPU_ADDRESS_BUS),
 
 	.NMI(						INACTIVE),
-	.INT(						CPU_INT),
+	.INT(						CPU_INT | ~BTN),						// NB Active LOW ************ DEBUG
 	.M1(						CPU_M1),
 	.MREQ(						CPU_MREQ),
 	.IORQ(						CPU_IORQ),

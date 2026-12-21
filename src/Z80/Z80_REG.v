@@ -154,7 +154,7 @@ function automatic [3:0] LOOKUP16(
 
         'b01zzz10: LOOKUP16 = REG_IX;           // HL (~IY/IX, EXX/EXA ignored) IX - Same in both sets
 
-        'b10zzz10: LOOKUP16 = REG_IY;           // HL (IY/~IX, EXX/EXA ignored)
+        'b10zzz10: LOOKUP16 = REG_IY;           // HL (IY/~IX, EXX/EXA ignored) IY - Same in both sets
 
         default:   LOOKUP16 = REG_NA;           // This should never happen but is here to prevent inferred latches
 

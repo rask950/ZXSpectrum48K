@@ -47,8 +47,8 @@ parameter PLA_CPDIR	  = 11'b010101zz001;			// A1 - CPI/CPIR/CPD/CPDR
 // 8 bit arithmetic
 
 parameter PLA_ARI_HXY = 11'bz0010zzz110;			// 86 - ADD/ADC/SUB/SBC/AND/XOR/OR/CP a,(HL/IX+n/IY+n)
-parameter PLA_ARI_R	  = 11'bz0010zzzzzz;			// 80 - ADD/ADC/SUB/SBC/AND/XOR/OR/CP a,r
 parameter PLA_ARI_N	  = 11'bz0011zzz110;			// C6 - ADD/ADC/SUB/SBC/AND/XOR/OR/CP a,n
+parameter PLA_ARI_R	  = 11'bz0010zzzzzz;			// 80 - ADD/ADC/SUB/SBC/AND/XOR/OR/CP a,r
 
 parameter PLA_IDC_HXY = 11'bz000011010z;			// 34 - INC/35 - DEC (HL/IX+n/IY+n)
 parameter PLA_IDC_R	  = 11'bz0000zzz10z;			// 04 - INC/05 - DEC r
@@ -70,7 +70,6 @@ parameter PLA_NEG	  = 11'b01001zzz100;			// 84 - NEG
 
 parameter PLA_ADHL_RR = 11'bz0000zz1001;			// 09 - ADD HL,rr
 parameter PLA_ASHL_RR = 11'b01001zzz010;			// 42 - ADC HL,rr/4A - SBC HL,rr
-
 parameter PLA_IDC_RR  = 11'bz0000zzz011;			// 03 - INC/0B - DEC BC/DE/HL/SP
 
 // Jump
