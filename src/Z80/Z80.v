@@ -547,10 +547,17 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 	PLA_HALT: begin														// M1(4)				HALT					z00_0111_0110
 
-		if (FSM_STATE == STATE_M1T4H) begin
-			HALT				<= ACTIVE;
+		case(FSM_STATE)
+
+		STATE_M1T3L: begin
+			HALT				<= ACTIVE;								// HALT signal active
+		end
+
+		STATE_M1T4H: begin
 			FSM_LAST_M			<= TRUE;								// Indicate HALT instruction complete
 		end
+
+		endcase
 
 	end
 
@@ -621,8 +628,11 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 
 		STATE_MR2T3H: begin
-			REG.R8[REG8_INDEX]	<= DATA_BUS;							// The actual load
 			FSM_LAST_M			<= TRUE;
+		end
+
+		STATE_MR2T3L: begin
+			REG.R8[REG8_INDEX]	<= DATA_BUS;							// The actual date read and load
 		end
 
 		endcase
@@ -742,7 +752,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		STATE_MR1T3L: begin												// Add displacement
 		   `REG_PC				<= INC_OUT;
 			ALU_OP2				<= DATA_BUS;							// Displacement to ALU
-			FSM_STATE.T			<= STATE_T4H;							// Now add 2 extra cycles
+			FSM_STATE.T			<= STATE_T4H;							// Now add 2 extra cycles T4 and T5
 		end
 
 		STATE_MR1T4H: begin
@@ -821,7 +831,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 		case(FSM_STATE)
 
-		STATE_M1T4L: begin							 					// Begin read cycle for immediate low byte
+		STATE_M1T4L: begin							 					// M1(4) Begin read cycle for immediate low byte
 			FSM_STATE			<= STATE_MR1T1H;
 		end
 
@@ -832,36 +842,43 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 			INC_SET				<= INC_ADD16;							// Set incrementer to add 16 bits
 		end	
 
-		STATE_MR1T3H: begin												// Update PC and read low byte to temp register
-			ADDRESS_BUS			<= INC_OUT;								// PC + 1
-		   `REG_Z				<= DATA_BUS;
-		end
-
 		STATE_MR1T3L: begin												// Prepare to read high byte
+		   `REG_Z				<= DATA_BUS;
 			FSM_STATE			<= STATE_MR2T1H;
 		end
 
 
 
-		STATE_MR2T3H: begin												// MR(3) Update PC read high byte to temp reg
+		STATE_MR2T1H:begin												// MR(3) Read immediate high byte
+			ADDRESS_BUS			<= INC_OUT;								// PC + 1
+		end
+		
+		STATE_MR2T3L: begin												// Now read/write depending on opcode
 		   `REG_PC				<= INC_OUT;								// PC + 2
 		   `REG_W				<= DATA_BUS;
-		end
-
-		STATE_MR2T3L: begin												// Now read/write depending on opcode
-			ADDRESS_BUS			<=`REG_WZ;								// Temp reg holds the address
 			FSM_STATE			<= OPCODE_REG[3] ? STATE_MR3T1H			// Read from memory or
 												 : STATE_MW1T1H;		// Write to memory
 		end
 
 
 
-		STATE_MR3T3H: begin												// MR(3)
-		   `CUR_A				<= DATA_BUS;
+		STATE_MR3T1H: begin												// MR(3) Read from memory
+			ADDRESS_BUS			<=`REG_WZ;								// Address to bus
+		end
+
+		STATE_MR3T3H: begin												// Next cycle is last
 			FSM_LAST_M			<= TRUE;
 		end
 
+		STATE_MR3T3L: begin												// Read data and load into A
+		   `CUR_A				<= DATA_BUS;
+		end
 
+
+
+		STATE_MW1T1H: begin												// MW(3) Write to memory
+			ADDRESS_BUS			<=`REG_WZ;								// Address to bus
+		end
 
 		STATE_MW1T1L: begin												// MW(3) Write byte in A
 		   DATA_OUT				<=`CUR_A;
@@ -883,25 +900,35 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 
 		STATE_M1T4L: begin
-			ADDRESS_BUS			<= REG.R16[REG16_INDEX];				// BC/DE to address bus
 			FSM_STATE			<= OPCODE_REG[3] ? STATE_MR1T1H 		// Read from memory or
 												 : STATE_MW1T1H;		// Write to memory
 		end
 
 
 
-		STATE_MR1T3H: begin												// MR(3) Read byte into A
-		   `CUR_A				<= DATA_BUS;
+		STATE_MR1T1H: begin												// MR(3) Read from memory
+			ADDRESS_BUS			<= REG.R16[REG16_INDEX];				// BC/DE to address bus
+		end	
+
+		STATE_MR1T3H: begin												// Next cycle is last
 			FSM_LAST_M			<= TRUE;
 		end
 
+		STATE_MR1T3L: begin												// Read data and load into A
+			`CUR_A				<= DATA_BUS;
+		end
 
 
-		STATE_MW1T1L: begin												// MW(3) Write byte in A
+
+		STATE_MW1T1H: begin												// MW(3) Write byte in A
+			ADDRESS_BUS			<= REG.R16[REG16_INDEX];				// BC/DE to address bus
+		end
+
+		STATE_MW1T1L: begin
 		   DATA_OUT				<=`CUR_A;
 		end
 
-		STATE_MW1T3H: begin												// Instruction complete
+		STATE_MW1T3H: begin												// Next cycle is last
 			FSM_LAST_M			<= TRUE;
 		end
 
@@ -974,25 +1001,25 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 			INC_SET				<= INC_ADD16;							// Set incrementer to add 16 bits
 		end
 
-		STATE_MR1T3H: begin												// MR(3) Read low byte
-			ADDRESS_BUS			<= INC_OUT;								// PC + 1
-		   `REG_Z				<= DATA_BUS;
-		end
-
-		STATE_MR1T3L: begin												// Prepare to read high byte
-			FSM_STATE			<= STATE_MR2T1H;
+		STATE_MR1T3L: begin
+		   `REG_Z				<= DATA_BUS;							// Low byte stored in temp register
+			FSM_STATE			<= STATE_MR2T1H;						// Prepare to read high byte
 		end
 
 
 
 		STATE_MR2T1H: begin												// MR(3) Read high byte
+			ADDRESS_BUS			<= INC_OUT;								// PC + 1
 			CPU_REG_NUM			<= OPCODE_REG[6:4];						// 16 bit reg set 0 - BC-SP (NB bit 6 always 0)
 		end
 
 		STATE_MR2T3H: begin												// Update PC and write to reg
 		   `REG_PC				<= INC_OUT;								// PC + 2
-		   	REG.R16[REG16_INDEX]<= { DATA_BUS, `REG_Z };				// Byte read is high, temp is low
-			FSM_LAST_M			<= TRUE;
+			FSM_LAST_M			<= TRUE;								// Next cycle is last
+		end
+
+		STATE_MR2T3L: begin	
+		   	REG.R16[REG16_INDEX] <= { DATA_BUS, `REG_Z };				// Byte read is high, temp is low
 		end
 
 		endcase
@@ -1014,24 +1041,20 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 			INC_SET				<= INC_ADD16;							// Set incrementer to add 16 bits
 		end
 
-		STATE_MR1T3H: begin
-			ADDRESS_BUS			<= INC_OUT;								// PC + 1
-		   `REG_Z				<= DATA_BUS;							// Read low byte to temp register
-		end
-
 		STATE_MR1T3L: begin												// Prepare to read high byte
+		   `REG_Z				<= DATA_BUS;							// Read low byte to temp register
 			FSM_STATE			<= STATE_MR2T1H;
 		end
 
 
 
-		STATE_MR2T3H: begin												// MR(3) Read high byte to temp reg
-		   `REG_PC				<= INC_OUT;								// PC + 2
-		   `REG_W				<= DATA_BUS;
+		STATE_MR2T1H: begin												// MR(3) Read high byte to temp reg
+			ADDRESS_BUS			<= INC_OUT;								// PC + 1
 		end
 
-		STATE_MR2T3L: begin												// Now read/write depending on opcode
-			ADDRESS_BUS			<=`REG_WZ;								// Address to address bus
+		STATE_MR2T3L: begin												// MR(3) Read high byte to temp reg
+		   `REG_PC				<= INC_OUT;								// PC + 2
+		   `REG_W				<= DATA_BUS;
 			CPU_REG_NUM			<= OPCODE_REG[6:4];						// Start decode - 16 bit reg set 0 (BC/DE/XY/HL/SP)
 			FSM_STATE			<= OPCODE_REG[3] ? STATE_MR3T1H			// LD rr,(nn) - Read
 											 	 : STATE_MW1T1H;		// LD (nn),rr - Write
@@ -1039,33 +1062,38 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 
 
-		STATE_MR3T3H: begin												// MR(3) Read low byte to temp register
-		   `REG_Z				<= DATA_BUS;
+		STATE_MR3T1H: begin												// MR(3) Read low byte to temp reg
+			ADDRESS_BUS			<=`REG_WZ;								// Address to address bus
 		end
 
-		STATE_MR3T3L: begin												// Prepare to read high byte
+		STATE_MR3T3L: begin
+		   `REG_Z				<= DATA_BUS;							// Store in temp reg
 			FSM_STATE			<= STATE_MR4T1H;
 		end
 
 
 
-		STATE_MR4T1H: begin
+		STATE_MR4T1H: begin												// MR(3) Read high byte and set R16 value
 			ADDRESS_BUS			<= INC_OUT;								// Address + 1 to address bus
 		end
 
-		STATE_MR4T3H: begin												// MR(3) DATA_BUS is high, temp is low		
-		   	REG.R16[REG16_INDEX]<= { DATA_BUS, `REG_Z };				// Read high byte and set value of register
-			FSM_LAST_M			<= TRUE;
+		STATE_MR4T3H: begin		
+			FSM_LAST_M			<= TRUE;								// Next cycle is last
+		end
+
+		STATE_MR4T3L: begin
+		   	REG.R16[REG16_INDEX] <= { DATA_BUS, `REG_Z };				// Read high byte and set value of register
 		end
 
 
 
 		STATE_MW1T1H: begin												// MW(3) Write low byte
-		  `REG_WZ				<= REG.R16[REG16_INDEX];				// Temp reg holds the value to write
+			ADDRESS_BUS			<=`REG_WZ;								// Address to address bus
+		   `REG_WZ				<= REG.R16[REG16_INDEX];				// Temp reg holds the value to write
 		end
 
 		STATE_MW1T1L: begin
-		   DATA_OUT				<=`REG_Z;
+		   DATA_OUT				<=`REG_Z;								// Write low byte
 		end
 
 		STATE_MW1T3L: begin												// Prepare to write high byte
@@ -1073,13 +1101,17 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 
 
+
 		STATE_MW2T1H: begin												// MW(3) Write high byte
 			ADDRESS_BUS			<= INC_OUT;								// Address + 1 to address bus
-			DATA_OUT			<=`REG_W;
 		end
 
-		STATE_MW2T3H: begin												// Instruction complete
-			FSM_LAST_M			<= TRUE;
+		STATE_MW2T1L: begin
+			DATA_OUT			<=`REG_W;								// Write high byte
+		end
+
+		STATE_MW2T3H: begin
+			FSM_LAST_M			<= TRUE;								// Next cycle is last
 		end
 
 		endcase
@@ -1115,30 +1147,29 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 
 
-			STATE_MR1T1H: begin											// MR(3) This is the POP cycle
-				ADDRESS_BUS		<=`REG_SP;								// Stack pointer to address bus & incrementer
+			STATE_MR1T1H: begin											// MR(3) This is the POP cycle - read low byte from stack
+				ADDRESS_BUS		<=`REG_SP;								// Stack pointer to address bus
 				INC_SET			<= INC_ADD16;							// Set incrementer to add
 			end
 
-			STATE_MR1T3H: begin
-			   `REG_Z			<= DATA_BUS;							// Read low byte to temp reg
-			end
-
 			STATE_MR1T3L: begin
+			   `REG_Z			<= DATA_BUS;							// Read low byte to temp reg
+				FSM_STATE		<= STATE_MR2T1H;						// Move to read high byte from stack
+			end
+
+
+
+			STATE_MR2T1H: begin											// MR(3) Read high byte
 				ADDRESS_BUS		<= INC_OUT;								// SP + 1
-				FSM_STATE		<= STATE_MR2T1H;
 			end
 
-
-
-			STATE_MR2T3H: begin											// MR(3) Read high byte
-			   `REG_W			<= DATA_BUS;							// Read high byte to temp reg
+			STATE_MR2T3H: begin
 			   `REG_SP			<= INC_OUT;								// SP + 2
-				FSM_LAST_M		<= TRUE;
+				FSM_LAST_M		<= TRUE;								// Next cycle is last
 			end
 
-			STATE_MR2T3L: begin											// Set register value
-				REG.R16[REG16_INDEX] <= `REG_WZ;
+			STATE_MR2T3L: begin
+				REG.R16[REG16_INDEX] <= { DATA_BUS, `REG_Z };			// Read high byte and set R16 value
 			end
 
 		endcase
@@ -1157,15 +1188,18 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 			STATE_M1T5L: begin
 			   `REG_WZ			<= REG.R16[REG16_INDEX];				// Value to write to temp reg
 				ADDRESS_BUS		<=`REG_SP;								// Stack pointer to address bus & incrementer
-				INC_SET			<= INC_SUB16;							// Set incrementer to sub	
+				INC_SET			<= INC_SUB16;							// Set incrementer to sub as first byte written to SP - 1
 				FSM_STATE		<= STATE_MW1T1H;						// PUSH Takes an extra cycle for some reason
 			end
 
 
 
-			STATE_MW1T1H: begin											// MW(3) This is the PUSH cycle
-			   DATA_OUT			<=`REG_W;								// Write high byte
+			STATE_MW1T1H: begin											// MW(3) This is PUSH - write high byte
 			   ADDRESS_BUS		<= INC_OUT;								// SP - 1 NB BEFORE Write
+			end
+
+			STATE_MW1T1L: begin
+			   DATA_OUT			<=`REG_W;								// Write high byte
 			end
 
 			STATE_MW1T3L: begin
@@ -1175,13 +1209,16 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 
 			STATE_MW2T1H: begin											// MW(3) Write low byte
-			   DATA_OUT			<=`REG_Z;
-			   ADDRESS_BUS		<= INC_OUT;								// SP - 2
+				ADDRESS_BUS		<= INC_OUT;								// SP - 2
+			end
+
+			STATE_MW2T1L: begin											// MW(3) Write low byte
+				DATA_OUT		<=`REG_Z;
+			   `REG_SP			<= ADDRESS_BUS;							// Set stack pointer
 			end
 
 			STATE_MW2T3H: begin
-			   `REG_SP			<= ADDRESS_BUS;							// Set stack pointer
-				FSM_LAST_M		<= TRUE;
+				FSM_LAST_M		<= TRUE;								// Next cycle is last
 			end
 
 		endcase
@@ -1223,31 +1260,26 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 
 
-		STATE_MR1T1H: begin												// MR(3)
+		STATE_MR1T1H: begin												// MR(3) - Read low byte to temp reg
 			ADDRESS_BUS			<=`REG_SP;								// SP to address bus NB value of SP doesn't change
 			INC_SET				<= INC_ADD16;							// Set incrementer to add 16 bits
 		end
 
-		STATE_MR1T3H: begin												// Update address save low byte to temp register
-		   `REG_Z				<= DATA_BUS;
-		end
-
 		STATE_MR1T3L: begin												// Prepare to read high byte
+		   `REG_Z				<= DATA_BUS;
 			FSM_STATE			<= STATE_MR2T1H;
 		end
 
 
 
-		STATE_MR2T1H: begin												// MR(4)
+		STATE_MR2T1H: begin												// MR(4) - Read high byte to temp reg
 			ADDRESS_BUS			<= INC_OUT;								// SP + 1 to address bus
 		end
 
-		STATE_MR2T3H: begin												// MR(4) High byte to temp register
+		STATE_MR2T3L: begin
 		   `REG_W				<= DATA_BUS;
-		end
-
-		STATE_MR2T3L:
 			FSM_STATE.T			<= STATE_T4H;							// Extra cycle to do the exchange
+		end
 
 		STATE_MR2T4L: begin
 		   `CUR_HL				<=`REG_WZ;								// The actual swap
@@ -1270,6 +1302,9 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 		STATE_MW2T1H: begin												// MW(5) ?
 			ADDRESS_BUS			<= INC_OUT;								// This is now the original value of SP
+		end
+
+		STATE_MW2T1L: begin
 			DATA_OUT			<=`REG_Z;								// Write the low byte
 		end
 
