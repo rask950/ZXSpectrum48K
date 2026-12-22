@@ -63,7 +63,7 @@ initial begin
 	FSM_STATE					= STATE_M1T1H;
 	FSM_LAST_M					= FALSE;
 
-	HALT						<= INACTIVE;
+	HALT						= INACTIVE;
 
 	INT_MODE					= 0;									// Interrupt mode 0-2
 
