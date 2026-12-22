@@ -114,7 +114,7 @@ ZX_Spectrum_Z80 z80(
 	.ADDRESS_BUS(				CPU_ADDRESS_BUS),
 
 	.NMI(						INACTIVE),
-	.INT(						CPU_INT | ~BTN),						// NB Active LOW ************ DEBUG
+	.INT(						CPU_INT),
 	.M1(						CPU_M1),
 	.MREQ(						CPU_MREQ),
 	.IORQ(						CPU_IORQ),

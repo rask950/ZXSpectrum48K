@@ -495,28 +495,28 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 	////////////////////////////////////////////////////////////////////////////
 	// Instruction prefixes
 
-	PLA_PF_IXIY: begin													// M1(4) 				IX Prefix				1101_1101
-		if (FSM_STATE == STATE_M1T4L) begin								//		 				IY Prefix				1111_1101
+	PLA_PF_IXIY: begin													// M1(4) 				IX Prefix				000_1101_1101
+		if (FSM_STATE == STATE_M1T4L) begin								//		 				IY Prefix				000_1111_1101
 		  { IX, IY }			<= { ~OPCODE_REG[5], OPCODE_REG[5] };	// Set either IX or IY but not both
 			FSM_STATE.T 		<= STATE_T1H;							// Move next to M1 WITHOUT checking for interrupts
 		end
 	end
 
-	PLA_PF_EXTD: begin													// M1(4)				EXTD					1110_1101
+	PLA_PF_EXTD: begin													// M1(4)				EXTD					000_1110_1101
 		if (FSM_STATE == STATE_M1T4L) begin
 			EXTD				<= TRUE;								// Set the flag and get next opcode
 			FSM_STATE.T			<= STATE_T1H;							// Move next to M1 WITHOUT checking for interrupts
 		end
 	end
 
-	PLA_PF_BITS: begin													// M1(4)				BITS only				1100_1011
+	PLA_PF_BITS: begin													// M1(4)				BITS only				000_1100_1011
 		if (FSM_STATE == STATE_M1T4L) begin
 			BITS				<= TRUE;								// Set the flag and get next opcode
 			FSM_STATE.T			<= STATE_T1H;							// Move next to M1 WITHOUT checking for interrupts
 		end
 	end
 
-	PLA_PF_BTXY: begin													// M1(4,3)				BITS IX/IY				1100_1011
+	PLA_PF_BTXY: begin													// M1(4,3)				BITS IX/IY				100_1100_1011
 		
 		case(FSM_STATE)
 
@@ -884,7 +884,6 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 		STATE_M1T4L: begin
 			ADDRESS_BUS			<= REG.R16[REG16_INDEX];				// BC/DE to address bus
-
 			FSM_STATE			<= OPCODE_REG[3] ? STATE_MR1T1H 		// Read from memory or
 												 : STATE_MW1T1H;		// Write to memory
 		end
@@ -1033,7 +1032,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 		STATE_MR2T3L: begin												// Now read/write depending on opcode
 			ADDRESS_BUS			<=`REG_WZ;								// Address to address bus
-			CPU_REG_NUM			<= { 1'b0, OPCODE_REG[5:4] };			// Start decode - 16 bit reg set 0 (BC/DE/XY/HL/SP)
+			CPU_REG_NUM			<= OPCODE_REG[6:4];						// Start decode - 16 bit reg set 0 (BC/DE/XY/HL/SP)
 			FSM_STATE			<= OPCODE_REG[3] ? STATE_MR3T1H			// LD rr,(nn) - Read
 											 	 : STATE_MW1T1H;		// LD (nn),rr - Write
 		end
@@ -1157,17 +1156,14 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 			STATE_M1T5L: begin
 			   `REG_WZ			<= REG.R16[REG16_INDEX];				// Value to write to temp reg
+				ADDRESS_BUS		<=`REG_SP;								// Stack pointer to address bus & incrementer
+				INC_SET			<= INC_SUB16;							// Set incrementer to sub	
 				FSM_STATE		<= STATE_MW1T1H;						// PUSH Takes an extra cycle for some reason
 			end
 
 
 
 			STATE_MW1T1H: begin											// MW(3) This is the PUSH cycle
-				ADDRESS_BUS		<=`REG_SP;								// Stack pointer to address bus & incrementer
-				INC_SET			<= INC_SUB16;							// Set incrementer to sub	
-			end
-
-			STATE_MW1T1L: begin
 			   DATA_OUT			<=`REG_W;								// Write high byte
 			   ADDRESS_BUS		<= INC_OUT;								// SP - 1 NB BEFORE Write
 			end
@@ -1221,7 +1217,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 		case(FSM_STATE)
 		
-		STATE_M1T4L: begin												// Begin unstack low byte
+		STATE_M1T4L: begin												// Begin read low byte
 			FSM_STATE			<= STATE_MR1T1H;
 		end
 
@@ -1237,11 +1233,14 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end
 
 		STATE_MR1T3L: begin												// Prepare to read high byte
-			ADDRESS_BUS			<= INC_OUT;								// SP + 1
 			FSM_STATE			<= STATE_MR2T1H;
 		end
 
 
+
+		STATE_MR2T1H: begin												// MR(4)
+			ADDRESS_BUS			<= INC_OUT;								// SP + 1 to address bus
+		end
 
 		STATE_MR2T3H: begin												// MR(4) High byte to temp register
 		   `REG_W				<= DATA_BUS;
@@ -1259,7 +1258,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 
 		STATE_MW1T1L: begin												// MW(3) Write back value
-			DATA_OUT			<=`REG_W;								// High byte first
+			DATA_OUT			<=`REG_W;								// High byte first ADDRESS_BUS still at SP + 1
 			INC_SET				<= INC_SUB16;							// Set incrementer to sub 16 bits
 		end
 
@@ -1270,7 +1269,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 
 		STATE_MW2T1H: begin												// MW(5) ?
-			ADDRESS_BUS			<= INC_OUT;								// This is now the original SP
+			ADDRESS_BUS			<= INC_OUT;								// This is now the original value of SP
 			DATA_OUT			<=`REG_Z;								// Write the low byte
 		end
 
