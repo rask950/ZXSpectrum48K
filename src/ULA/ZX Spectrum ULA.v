@@ -37,7 +37,8 @@ module ZX_Spectrum_ULA(
 	input						CPU_WR,
 	inout				[ 7: 0] CPU_DATA_BUS,
 	input				[15: 0] CPU_ADDRESS_BUS,
-	output							CPU_INT,
+
+	output						CPU_INT,
 	output						CPU_WAIT,
 
 	output				[ 7: 0] PAGING									// Paging register
@@ -50,11 +51,14 @@ parameter 	IO_PORT2			= 2;									// Bit number for port $FB (paging)
 localparam	FALSE				= 1'b0;
 localparam	TRUE				= 1'b1;
 
-	////////////////////////////////////////////////////////////////////////
-	// ULA IO port regs
+////////////////////////////////////////////////////////////////////////
+// ULA IO port regs
+																		//      EAR     SPK MIC BORDERCOLOUR
+reg						[ 7: 0]	IO_PORT_ULA;							// | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
 
-reg						[ 7: 0]	IO_PORT_ULA;							// ULA's only IO port
-reg						[ 7: 0] IO_PORT_MEM;							// Memory paging register
+																		//      RHI LCK SDR              
+reg						[ 7: 0]	IO_PORT_MEM;							// | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+
 
 
 assign		PAGING 				= IO_PORT_MEM;							// Connect the memory paging register to the PAGING output
@@ -62,8 +66,9 @@ assign		PAGING 				= IO_PORT_MEM;							// Connect the memory paging register to
 initial begin
 
 	IO_PORT_ULA					= 8'd0;									// Page in SD Rom and 48K ROM at 
+	//IO_PORT_MEM				= 8'b00000000;							// Testing ROM paged in and locked ******** DEBUG
 	IO_PORT_MEM					= 8'b01010000;							// Default page-in SD card mem
-
+	
 end
 
 ////////////////////////////////////////////////////////////////////////
@@ -299,6 +304,7 @@ always @ (posedge CLK_7) begin
 	if (RESET) begin
 		IO_PORT_ULA <= 8'd0;
 		IO_PORT_MEM <= { 1'b0, IO_PORT_MEM[6], 6'b010000 };			// Page in SD ROM and unlock but don't change the ROM paging bit
+//		IO_PORT_MEM <= 8'b00100000;									// Test reset direct to BASIC ROM ********* DEBUG
 	end
 
 	if (~(CPU_IORQ | CPU_WR)) begin									// IO Port write

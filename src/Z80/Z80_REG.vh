@@ -12,14 +12,14 @@
 		reg [ 7: 0]L;
 	} REGISTER;
 
-    `define REG_B   REG.R8[ 0]
-    `define REG_C   REG.R8[ 1]
-    `define REG_D   REG.R8[ 2]
-    `define REG_E   REG.R8[ 3]
-    `define REG_H   REG.R8[ 4]
-    `define REG_L   REG.R8[ 5]
-    `define REG_A   REG.R8[ 6]
-    `define REG_F   REG.R8[ 7]
+    `define REG_B   REG.R8[ 0]			// 0 - 7
+    `define REG_C   REG.R8[ 1]			// 8 - 15
+    `define REG_D   REG.R8[ 2]			// 16 - 23
+    `define REG_E   REG.R8[ 3]			// 24 - 31
+    `define REG_H   REG.R8[ 4]			// 32 - 39
+    `define REG_L   REG.R8[ 5]			// 40 - 47
+    `define REG_A   REG.R8[ 6]			// 48 - 55
+    `define REG_F   REG.R8[ 7]			// 56 - 63
     `define REG_B_  REG.R8[ 8]
     `define REG_C_  REG.R8[ 9]
     `define REG_D_  REG.R8[10]
@@ -32,11 +32,11 @@
     `define REG_IXL REG.R8[17]
     `define REG_IYH REG.R8[18]
     `define REG_IYL REG.R8[19]
-    `define REG_I   REG.R8[20]
-    `define REG_R   REG.R8[21]
-    `define REG_SPH REG.R8[22]
-    `define REG_SPL REG.R8[23]
+    `define REG_SPH REG.R8[20]
+    `define REG_SPL REG.R8[21]
 
+    `define REG_I	REG_IR.H
+    `define REG_R	REG_IR.L
     `define REG_PCH REG_PC.H
     `define REG_PCL REG_PC.L
     `define REG_W   REG_WZ.H
@@ -52,9 +52,9 @@
     `define REG_AF_ REG.R16[ 7]
     `define REG_IX  REG.R16[ 8]
     `define REG_IY  REG.R16[ 9]
-    `define REG_IR  REG.R16[10]
-    `define REG_SP  REG.R16[11]
+    `define REG_SP  REG.R16[10]
 
+    `define REG_IR  REG_IR
     `define REG_PC  REG_PC
     `define REG_WZ  REG_WZ
 

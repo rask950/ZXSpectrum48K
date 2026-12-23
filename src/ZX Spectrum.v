@@ -25,7 +25,10 @@ module top(
 	inout						USB0_DP,								// USB Data port 0
 	inout						USB0_DN,
 	inout						USB1_DP,								// USB Data port 1
-	inout						USB1_DN
+	inout						USB1_DN,
+
+	input						BTN,
+	output						LED
 );
 
 `include "..\Global.vh"
@@ -71,6 +74,8 @@ wire							CLK_7;
 // Hgh order 7 bits for keyboard decoding
 
 assign EXT_ADDRESS_BUS = CPU_ADDRESS_BUS[15:8];
+
+assign LED = CPU_HALT;
 
 ////////////////////////////////////////////////////////////////////////
 // Dual port memory module

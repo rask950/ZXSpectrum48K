@@ -66,6 +66,7 @@ always @(negedge CLK) begin
 	ALZ_SHL: begin													// OPCODES RLC, RL, SLA, SLL 16, 18, 20, 22
 		OP1_HALF			 = 4'b0;
 		OP2_HALF			 = 4'b0;
+
 		case(ENABLE)
 			TRUE: begin
 				case(OPCODE)
@@ -83,24 +84,26 @@ always @(negedge CLK) begin
                 OP_CARRY        = FALSE;
 			end
 		endcase
+
 		N				= FALSE;
 	end
 
 	ALU_DAA: begin													// OPCODES DAA - 8
 		case(ENABLE)
 			TRUE: begin
-				OP1_HALF		= OP1[3:0];
-				OP2_HALF			 = 4'b0;
-				OP_CARRY		= INFLAGS[FLAG_H];
-	            RESULT_LOWER	= 4'b0;
+	            RESULT_LOWER	= 4'b0;								// To remove inferred latches
                 H               = 1'b0;
+
+				OP1_HALF		= OP1[3:0];
+				OP2_HALF		= 4'b0;
+				OP_CARRY		= INFLAGS[FLAG_H];
           end
 			FALSE: begin
 				RESULT_LOWER	= PART_RESULT;
 				H				= PART_FLAGS[1];
 
 				OP1_HALF		= OP1[7:4];
-				OP2_HALF			 = 4'b0;
+				OP2_HALF		= 4'b0;
 				OP_CARRY		= INFLAGS[FLAG_C];
 			end
 		endcase
@@ -296,11 +299,11 @@ assign gt = CARRY || OP1 > 4'h9 ? 1'b1 : 1'b0;						// Greater than 9 or carry
 ADDSUB1 add0( r[0], OP1[0], 1'b0, CARRY);							// Now we add 0 or 6 depending on gt
 ADDC1	adc0( c[0], OP1[0], 1'b0, CARRY);
 
-ADDSUB1 add1( r[1], OP1[1], gt, c[0]);								// NB 6 is 0110 in binary, so we add gt for the 1 bits
-ADDC1	adc1( c[1], OP1[1], gt, c[0]);
+ADDSUB1 add1( r[1], OP1[1],	  gt, c[0]);							// NB 6 is 0110 in binary, so we add gt for the 1 bits
+ADDC1	adc1( c[1], OP1[1],	  gt, c[0]);
 
-ADDSUB1 add2( r[2], OP1[2], gt, c[1]);
-ADDC1	adc2( c[2], OP1[2], gt, c[1]);
+ADDSUB1 add2( r[2], OP1[2],	  gt, c[1]);
+ADDC1	adc2( c[2], OP1[2],	  gt, c[1]);
 
 ADDSUB1 add3( r[3], OP1[3], 1'b0, c[2]);
 ADDC1	adc3( c[3], OP1[3], 1'b0, c[2]);
