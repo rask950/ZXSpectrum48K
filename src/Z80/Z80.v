@@ -1032,7 +1032,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 
 		STATE_MR2T3L: begin												// Now read/write depending on opcode
 			ADDRESS_BUS			<=`REG_WZ;								// Address to address bus
-			CPU_REG_NUM			<= OPCODE_REG[6:4];						// Start decode - 16 bit reg set 0 (BC/DE/XY/HL/SP)
+			CPU_REG_NUM			<= { 1'b0, OPCODE_REG[5:4] };			// Start decode - 16 bit reg set 0 (BC/DE/XY/HL/SP)
 			FSM_STATE			<= OPCODE_REG[3] ? STATE_MR3T1H			// LD rr,(nn) - Read
 											 	 : STATE_MW1T1H;		// LD (nn),rr - Write
 		end
