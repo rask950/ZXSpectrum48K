@@ -121,7 +121,7 @@ ZX_Spectrum_Z80 z80(
 	.RD(						CPU_RD),
 	.WR(						CPU_WR),
 	.RFSH(						CPU_RFSH),
-	.WAIT(						CPU_WAIT),
+	.WAIT(						INACTIVE),
 	.HALT(						CPU_HALT)
 );
 

@@ -48,6 +48,9 @@ parameter STATE_NIT3L	= 8'b00_01_0110;					// 16
 parameter STATE_NIT4H	= 8'b00_01_0111;					// 17
 parameter STATE_NIT4L	= 8'b00_01_1000;					// 18
 
+parameter STATE_MNT1H	= 8'b00_0z_0001;					// 		01 - MNT1H Match for M1 and NI cycle T1H
+parameter STATE_MNT1L	= 8'b00_0z_0010;					// 		10 - MNT1H and T1L
+
 parameter STATE_GN1T1H	= 8'b00_10_0001;					// 21 - 10 - General Cycle 1 - 16 bit addition etc
 parameter STATE_GN1T1L	= 8'b00_10_0010;					// 22
 parameter STATE_GN1T2H	= 8'b00_10_0011;					// 23
