@@ -117,7 +117,7 @@ parameter PLA_OUTIDR 	= 11'b010101zz011;			// A3 - OUTI/OTIR/OUTD/OTDR
 
 // Interrupt
 
-parameter PLA_I1_NMI 	= 11'bz101111111z;			// FE - Special cycle for interrupt - EXTD prefix + $FF
+parameter PLA_I1_NMI 	= 11'bz111111111z;			// FE - Special cycle for interrupt - EXTD prefix + $FF
 
 parameter PLA_INT_1  	= 11'b011_0000_0000;
 parameter PLA_NMI	 	= 11'b011_0000_0001;

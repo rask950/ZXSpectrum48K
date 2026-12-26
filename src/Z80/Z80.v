@@ -201,7 +201,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		MREQ					<= ACTIVE;
 		RD						<= ACTIVE;								//	MREQ and RD go active
 
-		if (FSM_FIRST_M) begin											// Current instrution complete
+		if (FSM_FIRST_M) begin											// Prepare to begin a new instruction
 			IX						<= FALSE;							// Clear prefixes
 			IY			 			<= FALSE;
 			BITS					<= FALSE;
@@ -271,7 +271,6 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		if (FSM_FIRST_M) begin											// Current instrution complete
 			IX						<= FALSE;							// Clear prefixes
 			IY			 			<= FALSE;
-			BITS					<= FALSE;
 			FSM_FIRST_M				<= FALSE;
 		end
 
@@ -479,6 +478,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		if (~NMI) begin
 
             EXTD           		<= TRUE;								// STATE for interrupt cycle
+			BITS				<= TRUE;
 			OPCODE_REG 			<= 8'hFF;
 			FSM_STATE			<= STATE_NIT1H;							// NMI ack cycle
 			HALT				<= INACTIVE;
@@ -486,6 +486,7 @@ always @(posedge CLK) begin												// Sequential logic for main processor op
 		end else if (~INT & IFF1) begin
 
             EXTD           		<= TRUE;								// STATE for interrupt cycle
+			BITS				<= TRUE;
 			OPCODE_REG			<= 8'hFE;
 			FSM_STATE			<= STATE_NIT1H;							// INT 1 ack cycle
 			HALT				<= INACTIVE;
